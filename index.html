@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中岛练习 · 珍珠定价</title>
+<title>中岛练习 · 走桥还是投珠</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#191a20;color:#dedfdb;font:15px/1.65 Consolas,"Microsoft YaHei",monospace}
 main{width:min(1024px,96vw,calc((100vh - 365px)*2));min-width:min(96vw,640px);margin:clamp(10px,2vh,48px) auto 32px}
@@ -83,25 +83,57 @@ p{margin:6px 0}#touch{display:none;user-select:none;-webkit-user-select:none;tou
 #lab .summary{background:#30363e;padding:12px;color:#ecf5ec}
 #lab label{display:flex;gap:6px;align-items:center}
 @media(max-width:750px){#mission{padding:6px 8px}#task{font-size:14px;width:100%}#decision button,#demoBar button,#priceOpen{font-size:12px;padding:4px 6px}#mission label{font-size:12px}#lab{font-size:12px;padding:12px}#lab .barbg{display:none}footer{gap:8px}#lab h2{font-size:16px}}
+[hidden]{display:none!important}
+#raidBox{border-top:2px solid #82b8a6;background:#252730;padding:9px 13px;margin-bottom:8px}
+#raidBox b,#raidBox strong,#dataOpen,#trialTab,#report{color:#f9db93}
+#raidBox button,#statsBox button,#statsBox select,#raidBox select,#resumeRaid{border:1px solid #626b77;background:#363a47;color:#fff4d8;padding:4px 10px;font:inherit}
+#raidBox button:hover,#statsBox button:hover,#resumeRaid:hover{border-color:#ffe69e;text-decoration:none}
+#raidBox #throwBtn,#resumeRaid{background:#9cd9c6;color:#17242c;font-weight:bold}
+#raidBox .row{gap:8px}#raidBox .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:7px}
+#raidBox .minor,#statsBox p{color:#c2c7d3;font-size:14px}
+#raidBox #status{color:#eff1ed;font-size:15px}
+#raidBox #againTry{margin-left:auto}
+#statsBox{background:#22252d;color:#e9eaea;border:1px solid #696e7d;width:min(850px,96vw);padding:18px;max-height:94dvh}
+#statsBox::backdrop{background:#0b1019cc}
+#statsBox h2{font-size:18px;color:#ffdfa1;margin:0}
+#statsBox th,#statsBox td{padding:6px;text-align:right}
+#statsBox th:first-child,#statsBox td:first-child{text-align:left}
+#statsBox .scroll{overflow:auto}
+#statsBox .active{background:#343c45;color:#9ee9cf}
+#statsBox p{margin:11px 0}
+#statsBox a,#raidBox a{color:#9cd9c6}
+#statsBox #compareNote{border-left:3px solid #79b5a6;padding:6px 10px;background:#30363e;color:#faf3d8}
+#raidBox .acts{gap:6px}#raidBox button{padding:4px 8px}#raidBox button:disabled{opacity:.5}
+#session{overflow:auto;margin-bottom:10px}
+#session td{font-size:14px}
+#session tr:last-child{color:#9fdcc4}
+#raidBox #manualFight{color:#aed9fb}
+#touch button{font-size:13px}
+@media(max-width:750px){#raidBox,#statsBox{padding:7px 9px}#raidBox #status,#raidBox .minor,#statsBox p,#session td{font-size:12px}#raidBox button,#raidBox select,#statsBox button{padding:4px 6px}#raidBox .acts{gap:5px}#statsBox{font-size:12px}header .row{gap:7px}#statsBox h2{font-size:15px}}
 </style>
 <main>
-<header><h1>中岛练习 <small> / <span id="tag">完整对局</span></small></h1><div class="row"><span id="beds"></span><span id="red"></span><span id="timer"></span><button id="mode">中岛开练</button><button id="pause">暂停 P</button><button id="reset">换对手 R</button></div></header>
+<header><h1>中岛练习 <small> / <span id="tag">完整对局</span></small></h1><div class="row"><span id="beds"></span><span id="red"></span><span id="timer"></span><button id="trialTab">拆床练习</button><button id="harvestTab">中岛抢点</button><button id="mode">中岛开练</button><button id="pause">暂停 P</button><button id="reset">换对手 R</button></div></header>
+<div id="raidBox" hidden>
+<div class="row"><b id="question">拆床练习</b><label class="minor">局面 <select id="cases"><option value="1800010">东侧对峙</option><option value="1800019">西口遇敌</option><option value="1800033">库存充足</option><option value="">随机局面</option></select></label><button id="dataOpen">拆床数据 ↗</button></div>
+<div class="acts" id="act"><button id="throwBtn">买珠自己投</button><button id="footBtn">走桥</button><button id="demoThrow">投掷演示</button><label class="minor">演示偏差 <select id="scatter"><option value="0">准确</option><option value="1">轻微</option><option value="2" selected>中等</option><option value="3">较大</option></select></label><button id="saveUp">有余再买</button><button id="watchRespawn">看重生</button><button id="manualFight">全程手动</button></div>
+<div id="during" class="acts" hidden><span id="status" aria-live="polite"></span><button id="speed">速度 ×1</button><button id="againTry">重选</button></div>
+</div>
 <div id="mission">
 <div class="row"><b id="task">你带着 2 颗绿宝石，回家还是再抢一处？</b>
 <label>珍珠价格 <select id="price"><option>3</option><option selected>4</option><option>5</option></select></label>
 <label>箱内已有 <select id="bank"><option>0</option><option>1</option><option>2</option></select></label>
 <button id="priceOpen">定价实验</button></div>
 <div id="decision"><button data-go="0">直接回家</button><button data-go="1" id="north">去北点</button><button data-go="3" id="south">去南点</button><button id="suggest">按缺口走</button><button id="manual">手动操作</button><label><input type="checkbox" id="duel" checked>近战还击</label></div>
-<div id="demoBar" hidden><span id="result" aria-live="polite"></span><button id="againPrice">重选路线</button><button id="nextPrice">换个局面</button></div>
+<div id="demoBar" hidden><span id="result" aria-live="polite"></span><button hidden id="resumeRaid">接着拆床 →</button><button id="againPrice">重选路线</button><button id="nextPrice">换个局面</button></div>
 </div>
 <div id="stage"><canvas width="512" height="256" id="view" aria-label="蓝方在左，搭桥去中岛，拆除红床并击败红方"></canvas>
 <div id="veil" hidden><strong id="title"></strong><span id="sub"></span></div>
 <div id="shop" hidden><section><div class="row"><b>蓝岛商店</b><button id="exit">关闭 B / Esc</button></div><div id="balance"></div><div id="goods"></div><div id="shopmsg"></div></section></div></div>
 <div class="bar"><button id="buy">商店 B</button><span id="ammo"></span><span id="bag"></span><span id="gear"></span><span id="foe"></span><span id="priceTag"></span><span id="clock"></span></div>
 <div id="msg" role="status"></div>
-<div id="touch"><div><i></i><button data-k="w">↑</button><i></i><button data-k="a">←</button><button data-k="s">↓</button><button data-k="d">→</button><i></i><button data-k="shift">潜行</button></div><div><button data-k="c">搭桥</button><button data-k="g">护拆</button><button data-k="j">挥剑</button><button data-k=" ">弓箭</button><button data-k="h">苹果</button><button data-k="e">存箱</button><button data-k="q">珍珠</button><button data-k="t">快进</button></div></div>
+<div id="session" hidden><table><thead><tr><th>同一起点</th><th>投掷结果</th><th>拆红床</th><th>丢蓝床</th><th>花费</th></tr></thead><tbody id="past"></tbody></table><button id="personal">保存本次试玩 CSV</button></div><div id="touch"><div><i></i><button data-k="w">↑</button><i></i><button data-k="a">←</button><button data-k="s">↓</button><button data-k="d">→</button><i></i><button data-k="shift">潜行</button></div><div><button data-k="c">搭桥</button><button data-k="g">护拆</button><button data-k="j">挥剑</button><button data-k=" ">弓箭</button><button data-k="h">苹果</button><button data-k="e">存箱</button><button data-k="q">珍珠</button><button data-k="t">快进</button></div></div>
 <div id="help"><kbd>WASD</kbd> 移动　<kbd>C + 方向</kbd> 铺桥　<kbd>Shift</kbd> 潜行　<kbd>G</kbd> 护床 / 按住拆敌床　<kbd>J</kbd> 近战　<kbd>左键 / 空格</kbd> 射箭<br>
-<kbd>B</kbd> 商店　<kbd>E</kbd> 存绿宝石　<kbd>H</kbd> 吃金苹果　<kbd>Q + 点地图</kbd> 用珍珠　<kbd>T</kbd> 按住快进</div>
+<kbd>B</kbd> 商店　<kbd>E</kbd> 存绿宝石　<kbd>H</kbd> 吃金苹果　<kbd>Q + 按住鼠标</kbd> 松开投珠　<kbd>T</kbd> 按住快进</div>
 <footer><details id="rec"><summary>逐趟记录</summary><div id="stats"></div>
 <div id="sheet"><table><thead><tr><th>趟</th><th>离岛时距刷新</th><th>用时</th><th>拾取</th><th>截获</th><th>存回</th><th>命中 / 出箭</th><th>结果</th></tr></thead><tbody id="rows"></tbody></table></div>
 <p>从离开蓝岛至存箱、购买、空手折返或阵亡计一趟。每分钟带回量以整场练习时间计算，包括等候、重生和补给。</p>
@@ -109,11 +141,17 @@ p{margin:6px 0}#touch{display:none;user-select:none;-webkit-user-select:none;tou
 <button id="retry">同种子重试</button><small id="seed"></small><button id="study">中岛路线对照</button><a href="https://54541-creator.github.io/mid-island/report.pdf" target="_blank" rel="noopener">分析报告</a><button id="rule">练习说明</button></footer>
 <div id="info" hidden>
 <p>你控制蓝方。双方移速相同，正常走每秒 57 像素，搭桥和潜行每秒 29 像素。红方有抢点、追击、封桥、游射四种倾向，遇到近战、残血或资源变化时会改变行动。游射型开局会先攒金买弓和箭。按 R 换对手，点“同种子重试”可复用这局的随机数。相同操作才能重现相同对局。按 B 买羊毛，按 1 购买后按 B 关店。沿小路按住 C 和 D 边走边铺，每段桥有 8 个空格。两端都能接着铺。上桥后走出边缘会跌落。搭桥与潜行能防失足，挡不住击退。</p>
-<p>默认进入预设中局。点选路线观看脚本演示，或点击“手动操作”自己走位。定价实验可以切换珍珠售价和箱内存量，完整开局统一为 4 颗。桥已铺好，你带着 2 颗绿宝石，红方随机从东桥、东侧、南北两翼或西口出发。按 R 换局面。想复盘固定样本，可在“中岛路线对照”里选择局面并从起点接手。练习第一趟记录包含初始携带的 2 颗，存箱后可以继续拆床。</p>
+<p>“拆床练习”从回家存箱后开始。先选自己投或走桥，观察 12 秒内的双方床况。有余再买按买后至少留 1 颗判断。看重生会在红方等待重生时走桥，否则投掷。两者固定用中等偏差。自己投只操作投掷，落地后由同一脚本负责战斗。“全程手动”可通过商店买珍珠，自行移动并拆床。“中岛抢点”进入预设中局。点选路线观看脚本演示，或点击“手动操作”自己走位。定价实验可以切换珍珠售价和箱内存量，完整开局统一为 4 颗。桥已铺好，你带着 2 颗绿宝石，红方随机从东桥、东侧、南北两翼或西口出发。按 R 换局面。想复盘固定样本，可在“中岛路线对照”里选择局面并从起点接手。练习第一趟记录包含初始携带的 2 颗，存箱后可以继续拆床。</p>
 <p>靠近自己的床按 G，花 4 块羊毛加一层防护。到红床旁按住 G，先拆羊毛再拆床，受击或离开会打断。没床仍可战斗，再次阵亡才会出局。床还在时阵亡，5 秒后可重生。</p>
 <p>各岛每秒产 1 铁、每 2 秒产 1 金。回家自动收取，B 买装备时单机暂停。随身资源和普通装备会随阵亡丢失，剪刀与箱内绿宝石保留。敌方击落你时会拿走随身铁、金和绿宝石。</p>
-<p>走近中岛资源点自动拾取。回蓝岛按 E 存箱，商店买珍珠会用到箱内库存。普通弓另购箭，左键瞄准或按空格朝对手射箭。Q 再点桥或岛面传送，按第二次 Q 取消。点画面或 P 继续。</p></div>
+<p>走近中岛资源点自动拾取。回蓝岛按 E 存箱，商店买珍珠会用到箱内库存。普通弓另购箭，左键瞄准或按空格朝对手射箭。按 Q，向目标方向按住鼠标或触屏，等十字到达落点时松开。珍珠飞行需要时间，扔到空中也会消耗。再次按 Q 可取消瞄准。点画面或 P 继续。</p></div>
 </main>
+<dialog id="statsBox"><div class="row"><h2>一枚珍珠，能换来什么？</h2><button id="dismiss">返回练习 ×</button></div>
+<p>下表固定开局背包 2 颗，按缺口抢点，售价 4 颗。只取回家后确实买得起的局面，在同一次存箱后分别试走桥和投掷，拆床后都尝试回防。击破红床且蓝床仍在，计入“拆且保”。</p>
+<div class="row"><button id="toggleStudy">查看新局面验证 →</button><div class="row" id="conditions"><label>出发前箱存 <select id="cash"><option>0</option><option>1</option><option>2</option></select> 颗</label><label>观察 <select id="horizon"><option>8</option><option selected>12</option><option>16</option></select> 秒</label><label>分组 <select id="segment"><option>全部</option><option value="刚好4">刚好 4 颗</option><option value="有余量">至少 5 颗</option><option>红方重生中</option><option>红方存活</option></select></label></div></div>
+<p id="rangeNote"></p><div class="scroll"><table><thead><tr><th>策略</th><th>落在红岛</th><th>拆红床</th><th>丢蓝床</th><th>拆且保</th><th>平均花费</th></tr></thead><tbody id="rates"></tbody></table></div>
+<p id="compareNote"></p><p>“有余再买”要求买后能剩至少 1 颗。“看重生”在红方等待重生时走桥，其余投珠。这两种策略都采用中等偏差。投掷偏差按松手时间和方向分别模拟，标准差依次为 0 秒与 0°、0.05 秒与 3°、0.10 秒与 6°、0.15 秒与 9°。中等档用于主对照，均为假设值。自己投由操作决定，没有随机偏移。</p>
+<p>预设单人对战，只能说明这个局面下的短期取舍。此处统计与个人试玩记录分开。箱存为 1 或 2 时仅比较中等偏差。</p><div class="row"><a href="https://54541-creator.github.io/mid-island/report.pdf" target="_blank" rel="noopener">打开数值报告 ↗</a><button id="downloadRaid">导出汇总 CSV</button></div></dialog>
 <dialog id="lab">
 <div class="row"><h2>末影珍珠要卖几颗？</h2><button id="returnLab">回到练习 ×</button></div>
 <p>背包已有 2 颗，回家后立即尝试买 1 枚珍珠。三档价格都使用相同的 3,000 个局面。点击价格，将条件带回本局。</p>
@@ -146,7 +184,7 @@ const items=[
  ['箭 ×8','gold',2,'需配合弓使用'],
  ['金苹果','gold',3,'按 H 回复 6 点生命'],
  ['剪刀','iron',20,'快速拆羊毛，重生保留'],
- ['末影珍珠','bag',4,'按 Q 后点击落点传送']
+ ['末影珍珠','bag',4,'Q 后按住瞄准，松开投掷，落空消耗']
 ];
 const units={iron:'铁',gold:'金',bag:'绿宝石'},swords=['木剑','石剑','铁剑'];
 const nodes=[[202,Y],[256,83],[310,Y],[256,181]];
@@ -247,8 +285,12 @@ function use(s,key,target){
   let n=Math.min(6,20-a.hp);a.hp+=n;a.apple--;pop(s,a,'+'+n);note(s,'吃下金苹果，恢复 '+n+' 点生命')
  }
  if(key==='q'&&a.pearl&&target){
-  if(!safe(s,target.x,target.y))return note(s,'请选择岛上或桥面，珍珠未消耗');
-  a.pearl--;a.x=target.x;a.y=target.y;a.dx=a.dy=0;a.cut=0;pop(s,a,'*','#5bffde');note(s,'已使用末影珍珠');
+  if(s.orb||!Number.isFinite(target.x+target.y))return;
+  const distance=dist(a,target);
+  if(distance>480.001)return note(s,'目标超出射程');
+  a.pearl--;a.cut=0;
+  s.orb={x:a.x,y:a.y,u:target.x,v:target.y,n:Math.ceil(15+distance/6),age:0};
+  s.landing='飞行中';note(s,'珍珠飞行中')
  }
 }
 // Each lane consists of eight cells. A cell must touch the current footing.
@@ -283,6 +325,7 @@ function bedAction(s,a,cmd){
  }
 }
 function die(s,a,reason){
+ if(!a.i&&s.orb){s.orb=null;s.landing='途中阵亡'}
  const b=s.men[1-a.i],credit=a.knocked>0&&!b.dead;
  if(credit){
   b.gold+=a.gold;b.iron+=a.iron;
@@ -388,9 +431,12 @@ function bot(s,a,b){
    const aim=(p,v,k)=>p+Math.max(-57,Math.min(57,v))*lead+(draw(ai.seed,k,j)-.5)*D*.19;
    target={x:aim(b.x,b.vx||0,19),y:aim(b.y,b.vy||0,20)};fire=true;
  }
+ // If an intruder is on the red island, turn back on the eastern bridge.
+ const defend=s.guard!==false&&a.x>=332&&a.x<408&&!b.dead&&b.x>=408&&own.bed;
+ if(defend){ai.choice='defend';tx=435;ty=Y}
  // Align with the narrow lane before leaving an island. Continue in the chosen direction on a bridge.
  if(!land(a.x,a.y)){
-   if(goal.bed||b.dead)tx=a.x>=332&&ai.choice==='bank'&&a.bag?435:80;
+   if(!defend&&(goal.bed||b.dead))tx=a.x>=332&&ai.choice==='bank'&&a.bag?435:80;
    ty=Y
  }else if(mid&&(tx<180||tx>=332)&&Math.abs(a.y-Y)>1){tx=tx<180?194:315;ty=Y}
  else if(here&&tx<408&&Math.abs(a.y-Y)>1){tx=426;ty=Y}
@@ -428,6 +474,14 @@ function walk(s,a,cmd){
 
 function step(s,cmd={}){
  if(s.over)return;
+ if(s.orb&&++s.orb.age>=s.orb.n){
+   const p=s.orb,a=s.men[0];s.orb=null;
+   if(safe(s,p.u,p.v)&&!a.dead){
+    a.x=p.u;a.y=p.v;a.dx=a.dy=0;a.cut=0;
+    s.landing=a.x>=408?'落在红岛':a.x<104?'落在蓝岛':'落在途中';
+    pop(s,a,'*','#5bffde');note(s,'珍珠'+s.landing)
+   }else{s.landing='落空';note(s,'投掷落空，珍珠已消耗')}
+ }
  s.tick++;s.t=s.tick*dt;s.next-=dt;s.mt-=dt;
  if(s.next<1e-7){s.next+=cycle;for(let g of s.gems)g.n=Math.min(2,g.n+1)}
  for(let f of s.effects)f.life-=dt;
@@ -678,6 +732,20 @@ function scene(canvas){
   }
   for(let a of s.men)actor(a,t);
   for(let p of s.bolts){let x=p.x,y=p.y-8;line(x,y,x-p.dx*10,y-p.dy*10,ink);line(x,y-1,x-p.dx*10,y-1-p.dy*10,white);r(x-1,y-1,3,3,ink)}
+  if(s.marker){
+   let a=s.men[0],p=s.marker,d=Mid.dist(a,p),c='#ffe589';
+   for(let j=8;j<d;j+=8)r(a.x+(p.x-a.x)*j/d,a.y+(p.y-a.y)*j/d,2,2,c);
+   for(let z of [-1,1]){r(p.x-1,p.y+z*8-3,3,7,ink);r(p.x+z*8-3,p.y-1,7,3,ink);r(p.x,p.y+z*8-2,1,5,c);r(p.x+z*8-2,p.y,5,1,c)}
+   r(p.x-1,p.y-1,3,3,white)
+  }
+  if(s.orb){
+   let p=s.orb,m=p.age/p.n;
+   for(let j=5;j>=0;j--){
+    let f=Math.max(0,m-j*.017),x=p.x+(p.u-p.x)*f,y=p.y+(p.v-p.y)*f;
+    if(j)r(x,y-170*f*(1-f),2,2,'#9fffe4');
+    else{blob(x,y,5,2,ink);y-=170*f*(1-f);blob(x,y,5,5,ink);blob(x,y,4,4,'#20766f');blob(x,y,3,3,'#43ddbb');r(x-2,y-3,2,2,white)}
+   }
+  }
   for(let p of s.effects)label(p.x,p.y-28-24*(1-p.life),p.text,p.color);
  }
 }
@@ -688,7 +756,7 @@ const Study=(function(M){
  const base=M.encounter;
  const labels=['直接存箱','优先库存','等半秒再拿','原阈值 100','重选阈值','分路线估算'];
  const title=w=>labels[w];
- function run(source,id,replay=false,wait=0,fight=false,purchase=false,second=0){
+ function run(source,id,replay=false,wait=0,fight=false,purchase=false,second=0,save=false){
   let s=structuredClone(source),[a,b]=s.men,frames=[],hits=0,shots=0;
   function record(){
    if(!replay)return;
@@ -718,10 +786,11 @@ const Study=(function(M){
   if(!a.dead){M.use(s,'e');if(replay){frames.pop();record()}}
   let r=s.log[0];if(!r)throw Error('missing outcome');
   let loss=s.transfer||0;
+  const atHome=save&&!a.dead?structuredClone(s):null;
   let bought=purchase&&!a.dead&&M.buy(s,a,7);
   if(bought&&a.chest!==source.men[0].chest+r.stored-(s.price||4))throw Error('balance');
  
-  return {target:id,bought,wait,stored:r.stored,ok:r.stored>0,loss,net:r.stored-loss,time:(s.tick-source.tick)/60,reason:r.reason,hits,shots,frames}
+  return {atHome,target:id,bought,wait,stored:r.stored,ok:r.stored>0,loss,net:r.stored-loss,time:(s.tick-source.tick)/60,reason:r.reason,hits,shots,frames}
  }
  const stock=s=>s.gems[1].n>s.gems[3].n?1:3;
  const names=['常数','双方距离','蓝方血量','红方血量','持弓','铁剑','红方离西口距离','红方到目标距离','目标存量','同侧距离差','弓与距离交互','红方在西','蓝血与距离交互','红方在桥上','红方到返程线距离'];
@@ -742,7 +811,7 @@ const Study=(function(M){
  }
  function testPrice(s,fixed,fight,replay=false){
   let [id,second]=pearlRoute(s,fixed);
-  const r=run(s,id,replay,0,fight,true,second);
+  const r=run(s,id,replay,0,fight,true,second,replay);
   r.route=['即返','北','','南'][id]+(second?(second===1?'→北':'→南'):'');
   r.attempt=second?2:id?1:0;return r
  }
@@ -770,14 +839,98 @@ const Holdout={"stats":[{"success":2802,"count":3000,"stored":1.868,"loss":0.132
 ;
 const Prices={"agg":[[3,0,1,0,3000,3000,0,773,2225,633211,531061,5285,2225],[4,0,1,0,3000,3000,759,907,1816,643861,469328,5005,1513],[5,0,1,0,3000,2241,2241,963,934,644178,321038,4091,30],[3,1,1,0,3000,0,0,149,2851,313258,305665,5444,2851],[4,1,1,0,3000,3000,0,773,2225,633211,531061,5285,2225],[5,1,1,0,3000,3000,759,907,1816,643861,469328,5005,1513],[3,2,1,0,3000,0,0,149,2851,313258,305665,5444,2851],[4,2,1,0,3000,0,0,149,2851,313258,305665,5444,2851],[5,2,1,0,3000,3000,0,773,2225,633211,531061,5285,2225],[3,0,1,1,3000,3000,0,845,1894,592333,459038,5057,1889],[4,0,1,1,3000,3000,0,845,1457,592333,353655,5057,1452],[5,0,1,1,3000,3000,0,845,130,592333,34303,5057,128],[3,1,1,1,3000,3000,0,845,2155,592333,495743,5057,2150],[4,1,1,1,3000,3000,0,845,1894,592333,459038,5057,1889],[5,1,1,1,3000,3000,0,845,1457,592333,353655,5057,1452],[3,2,1,1,3000,3000,0,845,2155,592333,495743,5057,2150],[4,2,1,1,3000,3000,0,845,2155,592333,495743,5057,2150],[5,2,1,1,3000,3000,0,845,1894,592333,459038,5057,1889],[3,0,0,0,3000,3000,0,1199,1798,571011,416784,2166,1798],[4,0,0,0,3000,3000,759,1531,1202,536340,288411,20,1108],[5,0,0,0,3000,2241,2241,1639,302,510410,99571,-2651,15],[3,1,0,0,3000,0,0,198,2802,305026,295484,5208,2802],[4,1,0,0,3000,3000,0,1199,1798,571011,416784,2166,1798],[5,1,0,0,3000,3000,759,1531,1202,536340,288411,20,1108],[3,2,0,0,3000,0,0,198,2802,305026,295484,5208,2802],[4,2,0,0,3000,0,0,198,2802,305026,295484,5208,2802],[5,2,0,0,3000,3000,0,1199,1798,571011,416784,2166,1798],[3,0,0,1,3000,3000,0,1419,1319,497155,306261,755,1319],[4,0,0,1,3000,3000,0,1419,988,497155,229045,755,988],[5,0,0,1,3000,3000,0,1419,0,497155,0,755,0],[3,1,0,1,3000,3000,0,1419,1581,497155,343146,755,1581],[4,1,0,1,3000,3000,0,1419,1319,497155,306261,755,1319],[5,1,0,1,3000,3000,0,1419,988,497155,229045,755,988],[3,2,0,1,3000,3000,0,1419,1581,497155,343146,755,1581],[4,2,0,1,3000,3000,0,1419,1581,497155,343146,755,1581],[5,2,0,1,3000,3000,0,1419,1319,497155,306261,755,1319]],"from":1800001,"example":1800113};
 ;
+// One shared landing model for manual throws, browser replay and batch trials.
+const Raid=((M,S)=>{
+ const settings=[[0,0],[.05,3],[.10,6],[.15,9]],names=['准确','轻微','中等','较大'];
+ const pct=v=>(v*100).toFixed(1)+'%';
+ function source(seed,bank=0,price=4){
+  const s=M.encounter(seed,price,bank),[i,j]=S.pearlRoute(s,false);
+  return S.run(s,i,false,0,true,false,j,true).atHome
+ }
+ function target(a,angle,ticks){
+  const r=Math.min(480,5*ticks);
+  return {x:a.x+Math.cos(angle)*r,y:a.y+Math.sin(angle)*r}
+ }
+ function shot(s,k){
+  let [a]=s.men,b=s.bases[1],seed=s.ai.seed;
+  let r=Math.sqrt(-2*Math.log(Math.max(1e-12,M.draw(seed,203)))),f=2*Math.PI*M.draw(seed,204);
+  let [timing,deg]=settings[k],ticks=Math.min(96,Math.max(1,Math.round(M.dist(a,b)/5+r*Math.cos(f)*timing*60)));
+  const angle=Math.atan2(b.y-a.y,b.x-a.x)+r*Math.sin(f)*deg*Math.PI/180;
+  return {ticks,angle}
+ }
+ // Attack with the same controls after landing, after a miss or when walking.
+ function command(s){
+  const [a,b]=s.men,bed=s.bases[1],close=!b.dead&&M.dist(a,b)<23;
+  if(a.dead)return {};
+  let x=0,y=0;
+  if(!bed.bed){
+   if(a.x>96){
+    y=132-a.y;if(Math.abs(y)<1)y=0;
+    x=(!M.land(a.x,a.y)||!y)?-1:0;
+   }else{
+    let defend=!b.dead&&b.x<100?b:s.bases[0];
+    if(M.dist(a,defend)>4){x=defend.x-a.x;y=defend.y-a.y}
+   }
+  }else if(a.x<409){
+   y=132-a.y;
+   if(Math.abs(y)<1)y=0;
+   x=(!M.land(a.x,a.y)||!y)?1:0;
+  }else if(M.dist(a,bed)>13){x=bed.x-a.x;y=bed.y-a.y}
+  const cut=bed.bed&&M.dist(a,bed)<=22&&!close;
+  return {x,y,melee:!cut,bed:cut}
+ }
+ function init(src,buy,k=2){
+  const s=structuredClone(src),start=s.tick;
+  const t={s,start,buy,k,aim:buy?shot(s,k):null,blue:null,red:null,cast:false};
+  if(buy&&!M.buy(s,s.men[0],7))throw Error('Purchase unavailable');
+  return t
+ }
+ function advance(t,manual){
+  const {s,start,aim}=t,a=s.men[0],n=s.tick-start;
+  if(s.over)return;
+  let input=manual;
+  if(!manual){
+   if(aim&&a.pearl&&!t.cast){
+    if(n<aim.ticks){
+     s.marker=target(a,aim.angle,n);input={}
+    }else{
+     s.marker=null;M.use(s,'q',target(a,aim.angle,aim.ticks));t.cast=true
+    }
+   }
+   if(!input)input=s.orb?{}:command(s)
+  }
+  M.step(s,input);
+  if(!a.pearl)s.marker=null;
+  if(!s.bases[1].bed&&t.red===null)t.red=s.tick-start;
+  if(!s.bases[0].bed&&t.blue===null)t.blue=s.tick-start
+ }
+ function outcome(t,sec=12){
+  const {red,blue,s}=t,at=v=>v!==null&&v<=sec*60;
+  return {red:+at(red),blue:+at(blue),clean:+(at(red)&&!at(blue)),time:at(red)?red/60:sec,spent:t.buy?s.price:0}
+ }
+ function run(src,buy,k=2,seconds=16){
+  let t=init(src,buy,k),s=t.s;
+  while(!s.over&&s.tick-t.start<seconds*60)advance(t);
+  return t
+ }
+ return {source,init,advance,run,outcome,target,settings,names,command,pct}
+})(typeof Mid==='undefined'?require('./game'):Mid,typeof Study==='undefined'?require('./risk'):Study);
+if(typeof module!=='undefined')module.exports=Raid;
+
+;
+const Trials=[{"bank":0,"label":"全部","sec":8,"id":0,"n":1816,"red":302,"blue":212,"clean":298,"cost":0,"time":14477.299999999996,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":0,"label":"全部","sec":8,"id":1,"n":1816,"red":672,"blue":353,"clean":368,"cost":7264,"time":12232.783333333475,"land":1688,"miss":15,"dr":[0.20374449339207049,0.1731972819919863,0.23429170479215466],"db":[0.07764317180616741,0.05951205034862986,0.09577429326370496],"dc":[0.03854625550660793,0.012117141040759845,0.06497536997245601],"dt":[-1.235967327459623,-1.3124604021815836,-1.1594742527376625]},{"bank":0,"label":"全部","sec":8,"id":2,"n":1816,"red":559,"blue":336,"clean":300,"cost":7264,"time":12655.683333333352,"land":1371,"miss":309,"dr":[0.14151982378854625,0.11198099473901427,0.17105865283807822],"db":[0.06828193832599119,0.05055777109178149,0.0860061055602009],"dc":[0.0011013215859030838,-0.02412507853758602,0.02632772170939219],"dt":[-1.003092878120409,-1.074988552731785,-0.9311972035090328]},{"bank":0,"label":"全部","sec":8,"id":3,"n":1816,"red":380,"blue":284,"clean":214,"cost":7264,"time":13331.133333333335,"land":910,"miss":749,"dr":[0.042951541850220265,0.01592613253861987,0.06997695116182066],"db":[0.039647577092511016,0.023234030281938635,0.0560611239030834],"dc":[-0.046255506607929514,-0.06966336465920084,-0.02284764855665819],"dt":[-0.6311490455212909,-0.6910152201479367,-0.5712828708946451]},{"bank":0,"label":"全部","sec":8,"id":4,"n":1816,"red":265,"blue":262,"clean":144,"cost":7264,"time":13734.550000000005,"land":593,"miss":1039,"dr":[-0.020374449339207047,-0.04495139305329057,0.004202494374876475],"db":[0.02753303964757709,0.011352713083311882,0.0437133662118423],"dc":[-0.08480176211453745,-0.10625662217313007,-0.06334690205594483],"dt":[-0.40900330396475754,-0.4586003227942501,-0.35940628513526496]},{"bank":0,"label":"全部","sec":8,"id":5,"n":1816,"red":257,"blue":212,"clean":253,"cost":740,"time":14484.566666666662,"land":101,"miss":80,"dr":[-0.02477973568281938,-0.031931570084605135,-0.01762790128103363],"db":[0,0,0],"dc":[-0.02477973568281938,-0.031931570084605135,-0.01762790128103363],"dt":[0.004001468428781208,0.0027611996905159324,0.005241737167046483]},{"bank":0,"label":"全部","sec":12,"id":0,"n":1816,"red":398,"blue":546,"clean":215,"cost":0,"time":20172.583333333303,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":0,"label":"全部","sec":12,"id":1,"n":1816,"red":672,"blue":978,"clean":197,"cost":7264,"time":16808.78333333357,"land":1688,"miss":15,"dr":[0.15088105726872247,0.11891602987411742,0.18284608466332752],"db":[0.23788546255506607,0.20717426471064043,0.2685966603994917],"dc":[-0.009911894273127754,-0.03133633989454834,0.011512551348292831],"dt":[-1.852312775330409,-2.0478389538436392,-1.6567865968171784]},{"bank":0,"label":"全部","sec":12,"id":2,"n":1816,"red":620,"blue":903,"clean":206,"cost":7264,"time":17564.350000000017,"land":1371,"miss":309,"dr":[0.1222466960352423,0.09227247280316805,0.15222091926731654],"db":[0.19658590308370044,0.16752061920678282,0.22565118696061806],"dc":[-0.004955947136563877,-0.02541003315390041,0.015498138880772654],"dt":[-1.4362518355359781,-1.6200856551673166,-1.2524180159046396]},{"bank":0,"label":"全部","sec":12,"id":3,"n":1816,"red":534,"blue":825,"clean":214,"cost":7264,"time":18772.333333333347,"land":910,"miss":749,"dr":[0.07488986784140969,0.04911913522405882,0.10066060045876056],"db":[0.15363436123348018,0.12640516473874502,0.18086355772821533],"dc":[-0.0005506607929515419,-0.01958946398974867,0.018488142403845585],"dt":[-0.7710627753303942,-0.9274082943090711,-0.6147172563517174]},{"bank":0,"label":"全部","sec":12,"id":4,"n":1816,"red":495,"blue":780,"clean":223,"cost":7264,"time":19496.43333333333,"land":593,"miss":1039,"dr":[0.05341409691629956,0.030824574257874653,0.07600361957472446],"db":[0.1288546255506608,0.10272384895725681,0.15498540214406478],"dc":[0.004405286343612335,-0.013723020751694032,0.0225335934389187],"dt":[-0.372329295154185,-0.5063407892156107,-0.2383178010927593]},{"bank":0,"label":"全部","sec":12,"id":5,"n":1816,"red":370,"blue":575,"clean":204,"cost":740,"time":20338.733333333304,"land":101,"miss":80,"dr":[-0.015418502202643172,-0.021673460112734952,-0.00916354429255139],"db":[0.015969162995594713,0.005926231809202006,0.026012094181987418],"dc":[-0.006057268722466961,-0.011227307183729813,-0.000887230261204108],"dt":[0.0914922907488987,0.06482691719379396,0.11815766430400343]},{"bank":0,"label":"全部","sec":16,"id":0,"n":1816,"red":521,"blue":1151,"clean":221,"cost":0,"time":25727.39999999993,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":0,"label":"全部","sec":16,"id":1,"n":1816,"red":797,"blue":1557,"clean":175,"cost":7264,"time":21333.916666666744,"land":1688,"miss":15,"dr":[0.15198237885462554,0.11916467110747386,0.1848000866017772],"db":[0.22356828193832598,0.1984986838139926,0.24863788006265936],"dc":[-0.025330396475770924,-0.044667907316326354,-0.005992885635215495],"dt":[-2.419319016152731,-2.739068100185838,-2.099569932119624]},{"bank":0,"label":"全部","sec":16,"id":2,"n":1816,"red":714,"blue":1501,"clean":164,"cost":7264,"time":22300.51666666664,"land":1371,"miss":309,"dr":[0.10627753303964757,0.07550463280647304,0.1370504332728221],"db":[0.19273127753303965,0.1679113545321082,0.2175512005339711],"dc":[-0.03138766519823789,-0.050371643733521765,-0.012403686662954005],"dt":[-1.8870502936857603,-2.186456986104291,-1.5876436012672295]},{"bank":0,"label":"全部","sec":16,"id":3,"n":1816,"red":606,"blue":1420,"clean":147,"cost":7264,"time":23855.6,"land":910,"miss":749,"dr":[0.04680616740088106,0.019686653266124437,0.07392568153563768],"db":[0.14812775330396477,0.12357672849707806,0.1726787781108515],"dc":[-0.040748898678414094,-0.058974023716895405,-0.02252377363993278],"dt":[-1.0307268722466936,-1.2850235553740068,-0.7764301891193803]},{"bank":0,"label":"全部","sec":16,"id":4,"n":1816,"red":550,"blue":1362,"clean":122,"cost":7264,"time":24737.55,"land":593,"miss":1039,"dr":[0.015969162995594713,-0.007941723239090218,0.03988004923027964],"db":[0.11618942731277533,0.09189298344706921,0.14048587117848144],"dc":[-0.054515418502202644,-0.07129615323320096,-0.03773468377120433],"dt":[-0.5450715859030836,-0.7634695625506249,-0.3266736092555422]},{"bank":0,"label":"全部","sec":16,"id":5,"n":1816,"red":503,"blue":1164,"clean":209,"cost":740,"time":26003.983333333257,"land":101,"miss":80,"dr":[-0.009911894273127754,-0.017058566758397148,-0.002765221787858361],"db":[0.007158590308370044,0.002990337399555166,0.011326843217184922],"dc":[-0.006607929515418502,-0.010635938654912205,-0.0025799203759247985],"dt":[0.15230359765051396,0.10184240458539948,0.20276479071562845]},{"bank":0,"label":"刚好4","sec":8,"id":0,"n":1631,"red":257,"blue":212,"clean":253,"cost":0,"time":13004.566666666664,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":0,"label":"刚好4","sec":8,"id":1,"n":1631,"red":672,"blue":353,"clean":368,"cost":6524,"time":10752.783333333426,"land":1503,"miss":15,"dr":[0.2544451256897609,0.2220689429498221,0.2868213084296997],"db":[0.08645003065603923,0.0663062030808778,0.10659385823120067],"dc":[0.07050889025137952,0.04234591506631054,0.0986718654364485],"dt":[-1.38061516452075,-1.462887301810024,-1.2983430272314762]},{"bank":0,"label":"刚好4","sec":8,"id":2,"n":1631,"red":559,"blue":336,"clean":300,"cost":6524,"time":11175.683333333356,"land":1212,"miss":283,"dr":[0.18516247700797056,0.15372200689654578,0.21660294711939534],"db":[0.07602697731453097,0.05632697919498698,0.09572697543407496],"dc":[0.028816676885346414,0.0019467596142818122,0.055686594156411015],"dt":[-1.1213263846311037,-1.1993235428152293,-1.043329226446978]},{"bank":0,"label":"刚好4","sec":8,"id":3,"n":1631,"red":380,"blue":284,"clean":214,"cost":6524,"time":11851.133333333331,"land":809,"miss":669,"dr":[0.07541385652973635,0.04657071959790045,0.10425699346157226],"db":[0.04414469650521153,0.025881638641005417,0.062407754369417645],"dc":[-0.023911710606989576,-0.04878260411927521,0.0009591829052960563],"dt":[-0.7071939505415886,-0.77282978397731,-0.6415581171058673]},{"bank":0,"label":"刚好4","sec":8,"id":4,"n":1631,"red":265,"blue":262,"clean":144,"cost":6524,"time":12254.55000000001,"land":520,"miss":930,"dr":[0.004904966278356836,-0.021265200019049947,0.031075132575763623],"db":[0.030656039239730228,0.012646121410443821,0.048665957069016635],"dc":[-0.0668301655426119,-0.08950200150894554,-0.04415832957627826],"dt":[-0.4598508072756997,-0.5145169141377562,-0.40518470041364313]},{"bank":0,"label":"刚好4","sec":8,"id":5,"n":1631,"red":257,"blue":212,"clean":253,"cost":0,"time":13004.566666666664,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":0,"label":"刚好4","sec":12,"id":0,"n":1631,"red":346,"blue":490,"clean":189,"cost":0,"time":18166.599999999984,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":0,"label":"刚好4","sec":12,"id":1,"n":1631,"red":672,"blue":881,"clean":197,"cost":6524,"time":14588.783333333544,"land":1503,"miss":15,"dr":[0.19987737584304108,0.16585942412095916,0.233895327565123],"db":[0.23973022685469036,0.20767113950662766,0.2717893142027531],"dc":[0.004904966278356836,-0.018153798674115748,0.027963731230829424],"dt":[-2.1936337625178957,-2.402885834569003,-1.9843816904667881]},{"bank":0,"label":"刚好4","sec":12,"id":2,"n":1631,"red":612,"blue":814,"clean":201,"cost":6524,"time":15360.550000000007,"land":1212,"miss":283,"dr":[0.1630901287553648,0.13109076181985535,0.19508949569087425],"db":[0.19865113427345188,0.16839206508925453,0.22891020345764923],"dc":[0.007357449417535254,-0.014608557390034544,0.029323456225105054],"dt":[-1.7204475781729032,-1.9183966932599987,-1.5224984630858076]},{"bank":0,"label":"刚好4","sec":12,"id":3,"n":1631,"red":510,"blue":740,"clean":199,"cost":6524,"time":16600.199999999997,"land":809,"miss":669,"dr":[0.10055180870631514,0.07289053537300935,0.12821308203962092],"db":[0.15328019619865113,0.12499464231095264,0.18156575008634962],"dc":[0.0061312078479460455,-0.0142666846822216,0.026529100378113693],"dt":[-0.9603923973022663,-1.1300636816790575,-0.7907211129254752]},{"bank":0,"label":"刚好4","sec":12,"id":4,"n":1631,"red":464,"blue":703,"clean":203,"cost":6524,"time":17337.233333333337,"land":520,"miss":930,"dr":[0.07234825260576333,0.048023828275557734,0.09667267693596893],"db":[0.13059472716125076,0.10336322768653816,0.15782622663596335],"dc":[0.008583690987124463,-0.0107948722380279,0.027962254212276827],"dt":[-0.5085019415491516,-0.6542732385961496,-0.3627306445021536]},{"bank":0,"label":"刚好4","sec":12,"id":5,"n":1631,"red":346,"blue":490,"clean":189,"cost":0,"time":18166.599999999984,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":0,"label":"刚好4","sec":16,"id":0,"n":1631,"red":469,"blue":987,"clean":204,"cost":0,"time":23189.416666666624,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":0,"label":"刚好4","sec":16,"id":1,"n":1631,"red":779,"blue":1372,"clean":175,"cost":6524,"time":18376.583333333492,"land":1503,"miss":15,"dr":[0.1900674432863274,0.15528832753018537,0.22484655904246945],"db":[0.23605150214592274,0.20868933200802137,0.2634136722838241],"dc":[-0.017780502759043533,-0.038756266725057636,0.0031952612069705705],"dt":[-2.950848150418984,-3.2923778187581725,-2.6093184820797957]},{"bank":0,"label":"刚好4","sec":16,"id":2,"n":1631,"red":691,"blue":1316,"clean":164,"cost":6524,"time":19391.333333333318,"land":1212,"miss":283,"dr":[0.13611281422440222,0.1032850341442166,0.16894059430458785],"db":[0.2017167381974249,0.1746061779947508,0.22882729840009897],"dc":[-0.024524831391784182,-0.04510188478921372,-0.003947777994354647],"dt":[-2.328683834048645,-2.6501460517269377,-2.0072216163703525]},{"bank":0,"label":"刚好4","sec":16,"id":3,"n":1631,"red":572,"blue":1243,"clean":142,"cost":6524,"time":21041.033333333333,"land":809,"miss":669,"dr":[0.06315144083384426,0.03408941810932113,0.09221346355836739],"db":[0.15695892090741875,0.13003063996560987,0.18388720184922763],"dc":[-0.03801348865726548,-0.05782577876085667,-0.018201198553674296],"dt":[-1.3172184753729799,-1.5922723267069059,-1.0421646240390539]},{"bank":0,"label":"刚好4","sec":16,"id":4,"n":1631,"red":515,"blue":1188,"clean":116,"cost":6524,"time":21963.283333333326,"land":520,"miss":930,"dr":[0.028203556100551808,0.002402015552868123,0.054005096648235495],"db":[0.12323727774371551,0.09656752295930214,0.1499070325281289],"dc":[-0.0539546290619252,-0.07215548651112577,-0.035753771612724625],"dt":[-0.7517678315961572,-0.98861939168466,-0.5149162715076545]},{"bank":0,"label":"刚好4","sec":16,"id":5,"n":1631,"red":469,"blue":987,"clean":204,"cost":0,"time":23189.416666666624,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":0,"label":"有余量","sec":8,"id":0,"n":185,"red":45,"blue":0,"clean":45,"cost":0,"time":1472.733333333333,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":0,"label":"有余量","sec":8,"id":1,"n":185,"red":0,"blue":0,"clean":0,"cost":740,"time":1480,"land":185,"miss":0,"dr":[-0.24324324324324326,-0.30523667899892304,-0.18124980748756345],"db":[0,0,0],"dc":[-0.24324324324324326,-0.30523667899892304,-0.18124980748756345],"dt":[0.039279279279279315,0.02832404259025975,0.05023451596829888]},{"bank":0,"label":"有余量","sec":8,"id":2,"n":185,"red":0,"blue":0,"clean":0,"cost":740,"time":1480,"land":159,"miss":26,"dr":[-0.24324324324324326,-0.30523667899892304,-0.18124980748756345],"db":[0,0,0],"dc":[-0.24324324324324326,-0.30523667899892304,-0.18124980748756345],"dt":[0.039279279279279315,0.02832404259025975,0.05023451596829888]},{"bank":0,"label":"有余量","sec":8,"id":3,"n":185,"red":0,"blue":0,"clean":0,"cost":740,"time":1480,"land":101,"miss":80,"dr":[-0.24324324324324326,-0.30523667899892304,-0.18124980748756345],"db":[0,0,0],"dc":[-0.24324324324324326,-0.30523667899892304,-0.18124980748756345],"dt":[0.039279279279279315,0.02832404259025975,0.05023451596829888]},{"bank":0,"label":"有余量","sec":8,"id":4,"n":185,"red":0,"blue":0,"clean":0,"cost":740,"time":1480,"land":73,"miss":109,"dr":[-0.24324324324324326,-0.30523667899892304,-0.18124980748756345],"db":[0,0,0],"dc":[-0.24324324324324326,-0.30523667899892304,-0.18124980748756345],"dt":[0.039279279279279315,0.02832404259025975,0.05023451596829888]},{"bank":0,"label":"有余量","sec":8,"id":5,"n":185,"red":0,"blue":0,"clean":0,"cost":740,"time":1480,"land":101,"miss":80,"dr":[-0.24324324324324326,-0.30523667899892304,-0.18124980748756345],"db":[0,0,0],"dc":[-0.24324324324324326,-0.30523667899892304,-0.18124980748756345],"dt":[0.039279279279279315,0.02832404259025975,0.05023451596829888]},{"bank":0,"label":"有余量","sec":12,"id":0,"n":185,"red":52,"blue":56,"clean":26,"cost":0,"time":2005.9833333333327,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":0,"label":"有余量","sec":12,"id":1,"n":185,"red":0,"blue":97,"clean":0,"cost":740,"time":2220,"land":185,"miss":0,"dr":[-0.2810810810810811,-0.3460346358026586,-0.21612752635950358],"db":[0.22162162162162163,0.11650228460370869,0.32674095863953456],"dc":[-0.14054054054054055,-0.190758685685695,-0.09032239539538608],"dt":[1.1568468468468467,0.8893154982747322,1.4243781954189612]},{"bank":0,"label":"有余量","sec":12,"id":2,"n":185,"red":8,"blue":89,"clean":5,"cost":740,"time":2203.8,"land":159,"miss":26,"dr":[-0.23783783783783785,-0.30116503712580034,-0.17451063854987534],"db":[0.1783783783783784,0.07697493731842778,0.279781819438329],"dc":[-0.11351351351351352,-0.1640344357004624,-0.06299259132656464],"dt":[1.0692792792792793,0.8121699100206068,1.326388648537952]},{"bank":0,"label":"有余量","sec":12,"id":3,"n":185,"red":24,"blue":85,"clean":15,"cost":740,"time":2172.1333333333328,"land":101,"miss":80,"dr":[-0.15135135135135136,-0.20930670162387066,-0.09339600107883204],"db":[0.15675675675675677,0.06029230453663327,0.2532212089768803],"dc":[-0.05945945945945946,-0.10967760460461384,-0.009241314314305075],"dt":[0.8981081081081083,0.6663230810818579,1.1298931351343586]},{"bank":0,"label":"有余量","sec":12,"id":4,"n":185,"red":31,"blue":77,"clean":20,"cost":740,"time":2159.2,"land":73,"miss":109,"dr":[-0.11351351351351352,-0.1640344357004624,-0.06299259132656464],"db":[0.11351351351351352,0.02298651871853337,0.20404050830849368],"dc":[-0.032432432432432434,-0.08203947979689372,0.017174614932028855],"dt":[0.8281981981981986,0.614016973896055,1.0423794225003422]},{"bank":0,"label":"有余量","sec":12,"id":5,"n":185,"red":24,"blue":85,"clean":15,"cost":740,"time":2172.1333333333328,"land":101,"miss":80,"dr":[-0.15135135135135136,-0.20930670162387066,-0.09339600107883204],"db":[0.15675675675675677,0.06029230453663327,0.2532212089768803],"dc":[-0.05945945945945946,-0.10967760460461384,-0.009241314314305075],"dt":[0.8981081081081083,0.6663230810818579,1.1298931351343586]},{"bank":0,"label":"有余量","sec":16,"id":0,"n":185,"red":52,"blue":164,"clean":17,"cost":0,"time":2537.983333333333,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":0,"label":"有余量","sec":16,"id":1,"n":185,"red":18,"blue":185,"clean":0,"cost":740,"time":2957.3333333333335,"land":185,"miss":0,"dr":[-0.1837837837837838,-0.2686052925393583,-0.09896227502820931],"db":[0.11351351351351352,0.06767748268643932,0.15934954434058773],"dc":[-0.0918918918918919,-0.13363209259592654,-0.05015169118785726],"dt":[2.2667567567567573,1.738161999828431,2.7953515136850835]},{"bank":0,"label":"有余量","sec":16,"id":2,"n":185,"red":23,"blue":185,"clean":0,"cost":740,"time":2909.183333333334,"land":159,"miss":26,"dr":[-0.15675675675675677,-0.233696516421927,-0.07981699709158654],"db":[0.11351351351351352,0.06767748268643932,0.15934954434058773],"dc":[-0.0918918918918919,-0.13363209259592654,-0.05015169118785726],"dt":[2.006486486486486,1.4995307510234706,2.5134422219495014]},{"bank":0,"label":"有余量","sec":16,"id":3,"n":185,"red":34,"blue":177,"clean":5,"cost":740,"time":2814.5666666666666,"land":101,"miss":80,"dr":[-0.0972972972972973,-0.1663479370725235,-0.028246657522071103],"db":[0.07027027027027027,0.030398764519755213,0.11014177602078534],"dc":[-0.06486486486486487,-0.10349299250591823,-0.0262367372238115],"dt":[1.4950450450450452,1.0426678827966054,1.947422207293485]},{"bank":0,"label":"有余量","sec":16,"id":4,"n":185,"red":35,"blue":174,"clean":6,"cost":740,"time":2774.2666666666673,"land":73,"miss":109,"dr":[-0.0918918918918919,-0.14753818489269144,-0.03624559889109237],"db":[0.05405405405405406,0.015080042910248538,0.09302806519785958],"dc":[-0.05945945945945946,-0.09678649336548634,-0.02213242555343259],"dt":[1.2772072072072072,0.8772301073604043,1.67718430705401]},{"bank":0,"label":"有余量","sec":16,"id":5,"n":185,"red":34,"blue":177,"clean":5,"cost":740,"time":2814.5666666666666,"land":101,"miss":80,"dr":[-0.0972972972972973,-0.1663479370725235,-0.028246657522071103],"db":[0.07027027027027027,0.030398764519755213,0.11014177602078534],"dc":[-0.06486486486486487,-0.10349299250591823,-0.0262367372238115],"dt":[1.4950450450450452,1.0426678827966054,1.947422207293485]},{"bank":0,"label":"红方重生中","sec":8,"id":0,"n":481,"red":143,"blue":0,"clean":143,"cost":0,"time":3824.3000000000034,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":0,"label":"红方重生中","sec":8,"id":1,"n":481,"red":2,"blue":0,"clean":2,"cost":1924,"time":3841.133333333333,"land":481,"miss":0,"dr":[-0.29313929313929316,-0.3342688174792097,-0.2520097687993766],"db":[0,0,0],"dc":[-0.29313929313929316,-0.3342688174792097,-0.2520097687993766],"dt":[0.03499653499653502,0.014182620037973898,0.05581044995509614]},{"bank":0,"label":"红方重生中","sec":8,"id":2,"n":481,"red":2,"blue":0,"clean":2,"cost":1924,"time":3841.116666666667,"land":403,"miss":75,"dr":[-0.29313929313929316,-0.3342688174792097,-0.2520097687993766],"db":[0,0,0],"dc":[-0.29313929313929316,-0.3342688174792097,-0.2520097687993766],"dt":[0.03496188496188499,0.014095054124716757,0.05582871579905321]},{"bank":0,"label":"红方重生中","sec":8,"id":3,"n":481,"red":1,"blue":0,"clean":1,"cost":1924,"time":3844.8166666666666,"land":269,"miss":202,"dr":[-0.29521829521829523,-0.33602526980930775,-0.2544113206272827],"db":[0,0,0],"dc":[-0.29521829521829523,-0.33602526980930775,-0.2544113206272827],"dt":[0.042654192654192694,0.028285330811933178,0.05702305449645221]},{"bank":0,"label":"红方重生中","sec":8,"id":4,"n":481,"red":0,"blue":0,"clean":0,"cost":1924,"time":3848,"land":185,"miss":279,"dr":[-0.2972972972972973,-0.33818726289503137,-0.25640733169956326],"db":[0,0,0],"dc":[-0.2972972972972973,-0.33818726289503137,-0.25640733169956326],"dt":[0.049272349272349296,0.04191236289131113,0.05663233565338746]},{"bank":0,"label":"红方重生中","sec":8,"id":5,"n":481,"red":98,"blue":0,"clean":98,"cost":740,"time":3831.566666666669,"land":101,"miss":80,"dr":[-0.09355509355509356,-0.11960702206963308,-0.06750316504055404],"db":[0,0,0],"dc":[-0.09355509355509356,-0.11960702206963308,-0.06750316504055404],"dt":[0.015107415107415121,0.01056677005034476,0.019648060164485483]},{"bank":0,"label":"红方重生中","sec":12,"id":0,"n":481,"red":165,"blue":124,"clean":90,"cost":0,"time":5091.100000000002,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":0,"label":"红方重生中","sec":12,"id":1,"n":481,"red":2,"blue":246,"clean":2,"cost":1924,"time":5757.133333333333,"land":481,"miss":0,"dr":[-0.3388773388773389,-0.3816130452147038,-0.296141632539974],"db":[0.25363825363825365,0.18747952812930319,0.3197969791472041],"dc":[-0.18295218295218296,-0.21801814388096152,-0.1478862220234044],"dt":[1.384684684684684,1.2051133566194534,1.5642560127499148]},{"bank":0,"label":"红方重生中","sec":12,"id":2,"n":481,"red":29,"blue":217,"clean":21,"cost":1924,"time":5702.616666666668,"land":403,"miss":75,"dr":[-0.28274428274428276,-0.323849409102899,-0.2416391563856665],"db":[0.19334719334719336,0.13161689193888465,0.25507749475550207],"dc":[-0.14345114345114346,-0.17784678618671823,-0.1090555007155687],"dt":[1.2713444213444205,1.100189417282789,1.442499425406052]},{"bank":0,"label":"红方重生中","sec":12,"id":3,"n":481,"red":66,"blue":191,"clean":48,"cost":1924,"time":5634.6500000000015,"land":269,"miss":202,"dr":[-0.20582120582120583,-0.24378602022014426,-0.1678563914222674],"db":[0.1392931392931393,0.08107965005223958,0.19750662853403902],"dc":[-0.08731808731808732,-0.12003547366903762,-0.054600700967137025],"dt":[1.1300415800415795,0.9754042317815792,1.2846789283015798]},{"bank":0,"label":"红方重生中","sec":12,"id":4,"n":481,"red":95,"blue":174,"clean":70,"cost":1924,"time":5585.566666666665,"land":185,"miss":279,"dr":[-0.14553014553014554,-0.1800973386702493,-0.1109629523900418],"db":[0.10395010395010396,0.049711674062695145,0.15818853383751277],"dc":[-0.04158004158004158,-0.07599177208204107,-0.007168311078042097],"dt":[1.027997227997228,0.8847809023706807,1.1712135536237753]},{"bank":0,"label":"红方重生中","sec":12,"id":5,"n":481,"red":137,"blue":153,"clean":79,"cost":740,"time":5257.250000000004,"land":101,"miss":80,"dr":[-0.058212058212058215,-0.08141989612244617,-0.03500422030167026],"db":[0.060291060291060294,0.02262813229450531,0.09795398828761528],"dc":[-0.02286902286902287,-0.04232435868551668,-0.0034136870525290665],"dt":[0.3454261954261955,0.24822119013715715,0.4426312007152339]},{"bank":0,"label":"红方重生中","sec":16,"id":0,"n":481,"red":165,"blue":416,"clean":55,"cost":0,"time":6355.100000000003,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":0,"label":"红方重生中","sec":16,"id":1,"n":481,"red":44,"blue":480,"clean":1,"cost":1924,"time":7667.166666666669,"land":481,"miss":0,"dr":[-0.2515592515592516,-0.3057606773496439,-0.19735782576885924],"db":[0.13305613305613306,0.10267189215025169,0.16344037396201444],"dc":[-0.11226611226611227,-0.1405084858655426,-0.08402373866668193],"dt":[2.727789327789328,2.377003233653035,3.0785754219256214]},{"bank":0,"label":"红方重生中","sec":16,"id":2,"n":481,"red":63,"blue":473,"clean":6,"cost":1924,"time":7505.3,"land":403,"miss":75,"dr":[-0.21205821205821207,-0.26140842641757184,-0.1627079976988523],"db":[0.11850311850311851,0.08901910369891493,0.1479871333073221],"dc":[-0.10187110187110188,-0.1295393131434295,-0.07420289059877425],"dt":[2.3912681912681917,2.0586223766769356,2.7239140058594478]},{"bank":0,"label":"红方重生中","sec":16,"id":3,"n":481,"red":88,"blue":461,"clean":15,"cost":1924,"time":7291.300000000001,"land":269,"miss":202,"dr":[-0.1600831600831601,-0.20376436720874294,-0.11640195295757724],"db":[0.09355509355509356,0.0650627340101515,0.12204745310003562],"dc":[-0.08316008316008316,-0.10980672831372121,-0.05651343800644512],"dt":[1.946361746361745,1.6468470287831127,2.2458764639403777]},{"bank":0,"label":"红方重生中","sec":16,"id":4,"n":481,"red":107,"blue":449,"clean":21,"cost":1924,"time":7127.149999999997,"land":185,"miss":279,"dr":[-0.12058212058212059,-0.1577457634101122,-0.08341847775412897],"db":[0.06860706860706861,0.03898493268689872,0.0982292045272385],"dc":[-0.07068607068607069,-0.09761937211034148,-0.0437527692617999],"dt":[1.6050935550935541,1.3343517700165406,1.8758353401705676]},{"bank":0,"label":"红方重生中","sec":16,"id":5,"n":481,"red":147,"blue":429,"clean":43,"cost":740,"time":6631.683333333338,"land":101,"miss":80,"dr":[-0.037422037422037424,-0.06427172481324386,-0.010572350030830992],"db":[0.02702702702702703,0.011414913678811131,0.042639140375242926],"dc":[-0.02494802494802495,-0.040046499926477734,-0.009849549969572166],"dt":[0.575017325017325,0.3895286407572572,0.760506009277393]},{"bank":0,"label":"红方存活","sec":8,"id":0,"n":1335,"red":159,"blue":212,"clean":155,"cost":0,"time":10652.999999999996,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":0,"label":"红方存活","sec":8,"id":1,"n":1335,"red":670,"blue":353,"clean":366,"cost":5340,"time":8391.649999999981,"land":1207,"miss":15,"dr":[0.38277153558052435,0.3487238286442103,0.4168192425168384],"db":[0.10561797752808989,0.08112485475787715,0.13011110029830264],"dc":[0.15805243445692885,0.12775092102199895,0.18835394789185875],"dt":[-1.6938951310861512,-1.7860536309014736,-1.6017366312708288]},{"bank":0,"label":"红方存活","sec":8,"id":2,"n":1335,"red":557,"blue":336,"clean":298,"cost":5340,"time":8814.566666666682,"land":968,"miss":234,"dr":[0.29812734082397,0.26452792740895026,0.3317267542389898],"db":[0.09288389513108614,0.06890816802417257,0.1168596222379997],"dc":[0.10711610486891386,0.07819761803143609,0.13603459170639165],"dt":[-1.3771036204744063,-1.4664867378919675,-1.287720503056845]},{"bank":0,"label":"红方存活","sec":8,"id":3,"n":1335,"red":379,"blue":284,"clean":213,"cost":5340,"time":9486.316666666668,"land":641,"miss":547,"dr":[0.1647940074906367,0.13357749702001454,0.19601051796125885],"db":[0.05393258426966292,0.03165276119999222,0.07621240733933363],"dc":[0.04344569288389513,0.01678618360459376,0.0701052021631965],"dt":[-0.873920099875155,-0.9511571634377429,-0.796683036312567]},{"bank":0,"label":"红方存活","sec":8,"id":4,"n":1335,"red":265,"blue":262,"clean":144,"cost":5340,"time":9886.550000000007,"land":408,"miss":760,"dr":[0.07940074906367041,0.05124185848487878,0.10755963964246204],"db":[0.03745318352059925,0.015465223282652672,0.05944114375854583],"dc":[-0.008239700374531835,-0.032144558919105726,0.015665158170042055],"dt":[-0.5741198501872655,-0.639305972027551,-0.50893372834698]},{"bank":0,"label":"红方存活","sec":8,"id":5,"n":1335,"red":159,"blue":212,"clean":155,"cost":0,"time":10652.999999999996,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":0,"label":"红方存活","sec":12,"id":0,"n":1335,"red":233,"blue":422,"clean":125,"cost":0,"time":15081.483333333328,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":0,"label":"红方存活","sec":12,"id":1,"n":1335,"red":670,"blue":732,"clean":195,"cost":5340,"time":11051.650000000109,"land":1207,"miss":15,"dr":[0.32734082397003744,0.2910676653621709,0.363613982577904],"db":[0.23220973782771537,0.19789032861572714,0.2665291470397036],"dc":[0.052434456928838954,0.026981597212924414,0.0778873166447535],"dt":[-3.0186017478152456,-3.2461689727948593,-2.791034522835632]},{"bank":0,"label":"红方存活","sec":12,"id":2,"n":1335,"red":591,"blue":686,"clean":185,"cost":5340,"time":11861.733333333352,"land":968,"miss":234,"dr":[0.26816479400749066,0.23334673765918446,0.30298285035579686],"db":[0.19775280898876405,0.1650497910731522,0.23045582690437588],"dc":[0.0449438202247191,0.020574507108017774,0.06931313334142042],"dt":[-2.4117977528089924,-2.631802296129861,-2.191793209488124]},{"bank":0,"label":"红方存活","sec":12,"id":3,"n":1335,"red":468,"blue":634,"clean":166,"cost":5340,"time":13137.683333333336,"land":641,"miss":547,"dr":[0.1760299625468165,0.14551626596957926,0.20654365912405373],"db":[0.15880149812734082,0.12826302912311743,0.1893399671315642],"dc":[0.030711610486891385,0.007876005456558175,0.05354721551722459],"dt":[-1.4560299625468156,-1.6484854952563068,-1.2635744298373244]},{"bank":0,"label":"红方存活","sec":12,"id":4,"n":1335,"red":400,"blue":606,"clean":153,"cost":5340,"time":13910.866666666674,"land":408,"miss":760,"dr":[0.1250936329588015,0.09800751173086811,0.15217975418673488],"db":[0.13782771535580524,0.10813787910749403,0.16751755160411644],"dc":[0.020973782771535582,-0.00028013848320470464,0.04222770402627587],"dt":[-0.8768664169787764,-1.043634489924955,-0.7100983440325979]},{"bank":0,"label":"红方存活","sec":12,"id":5,"n":1335,"red":233,"blue":422,"clean":125,"cost":0,"time":15081.483333333328,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":0,"label":"红方存活","sec":16,"id":0,"n":1335,"red":356,"blue":735,"clean":166,"cost":0,"time":19372.29999999999,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":0,"label":"红方存活","sec":16,"id":1,"n":1335,"red":753,"blue":1077,"clean":174,"cost":5340,"time":13666.750000000178,"land":1207,"miss":15,"dr":[0.2973782771535581,0.26019510041605415,0.334561453891062],"db":[0.25617977528089886,0.22405596968042663,0.2883035808813711],"dc":[0.00599250936329588,-0.018049240469074634,0.030034259195666393],"dt":[-4.2738202247191195,-4.642436711579343,-3.9052037378588964]},{"bank":0,"label":"红方存活","sec":16,"id":2,"n":1335,"red":651,"blue":1028,"clean":158,"cost":5340,"time":14795.21666666668,"land":968,"miss":234,"dr":[0.2209737827715356,0.1850033747190448,0.25694419082402636],"db":[0.2194756554307116,0.18754356136269312,0.25140774949873007],"dc":[-0.00599250936329588,-0.029672643347703562,0.017687624621111803],"dt":[-3.428526841448193,-3.7831142781318876,-3.0739394047644986]},{"bank":0,"label":"红方存活","sec":16,"id":3,"n":1335,"red":518,"blue":959,"clean":132,"cost":5340,"time":16564.3,"land":641,"miss":547,"dr":[0.12134831460674157,0.08889198743111568,0.15380464178236747],"db":[0.16779026217228465,0.13607094939117062,0.1995095749533987],"dc":[-0.02546816479400749,-0.04827509445328674,-0.0026612351347282404],"dt":[-2.103370786516854,-2.4124736480882683,-1.7942679249454394]},{"bank":0,"label":"红方存活","sec":16,"id":4,"n":1335,"red":443,"blue":913,"clean":101,"cost":5340,"time":17610.40000000001,"land":408,"miss":760,"dr":[0.0651685393258427,0.03596620322666933,0.09437087542501607],"db":[0.13333333333333333,0.10209881494805623,0.16456785171861044],"dc":[-0.04868913857677903,-0.06934718806462312,-0.02803108908893493],"dt":[-1.319775280898875,-1.588568465121643,-1.050982096676107]},{"bank":0,"label":"红方存活","sec":16,"id":5,"n":1335,"red":356,"blue":735,"clean":166,"cost":0,"time":19372.29999999999,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":1,"label":"全部","sec":8,"id":0,"n":2225,"red":384,"blue":268,"clean":381,"cost":0,"time":17736.749999999975,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":1,"label":"全部","sec":8,"id":3,"n":2225,"red":494,"blue":323,"clean":313,"cost":8900,"time":16240.766666666677,"land":1112,"miss":920,"dr":[0.04943820224719101,0.024477148587714572,0.07439925590666745],"db":[0.024719101123595506,0.00936573929180161,0.0400724629553894],"dc":[-0.03056179775280899,-0.05285062017601437,-0.00827297532960361],"dt":[-0.6723520599250916,-0.7277266265787713,-0.6169774932714119]},{"bank":1,"label":"全部","sec":8,"id":5,"n":2225,"red":419,"blue":302,"clean":326,"cost":4644,"time":17026.233333333337,"land":593,"miss":472,"dr":[0.015730337078651686,-0.0020330973033118177,0.03349377146061519],"db":[0.015280898876404495,0.004508414578641104,0.026053383174167888],"dc":[-0.024719101123595506,-0.04052098996394227,-0.008917212283248748],"dt":[-0.31933333333333314,-0.36015649397495214,-0.27851017269171413]},{"bank":1,"label":"全部","sec":12,"id":0,"n":2225,"red":518,"blue":652,"clean":277,"cost":0,"time":24598.233333333264,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":1,"label":"全部","sec":12,"id":3,"n":2225,"red":690,"blue":895,"clean":292,"cost":8900,"time":22780.300000000017,"land":1112,"miss":920,"dr":[0.07730337078651685,0.05313008244659892,0.10147665912643478],"db":[0.10921348314606742,0.0851406464705535,0.13328631982158134],"dc":[0.006741573033707865,-0.012009420923702043,0.025492566991117772],"dt":[-0.817048689138575,-0.9622950161345477,-0.6718023621426022]},{"bank":1,"label":"全部","sec":12,"id":5,"n":2225,"red":583,"blue":801,"clean":286,"cost":4644,"time":23812.2333333333,"land":593,"miss":472,"dr":[0.029213483146067417,0.01201287560544606,0.04641409068668877],"db":[0.06696629213483146,0.0488872224464586,0.08504536182320432],"dc":[0.004044943820224719,-0.009111564715737281,0.01720145235618672],"dt":[-0.35325842696629184,-0.45695048879210615,-0.24956636514047753]},{"bank":1,"label":"全部","sec":16,"id":0,"n":2225,"red":706,"blue":1340,"clean":302,"cost":0,"time":31247.983333333206,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":1,"label":"全部","sec":16,"id":3,"n":2225,"red":756,"blue":1672,"clean":199,"cost":8900,"time":28858.966666666674,"land":1112,"miss":920,"dr":[0.02247191011235955,-0.002864435339140721,0.04780825556385982],"db":[0.14921348314606742,0.12553079951942353,0.1728961667727113],"dc":[-0.04629213483146068,-0.06422482512125734,-0.028359444541664017],"dt":[-1.073715355805245,-1.3105982541047119,-0.8368324575057782]},{"bank":1,"label":"全部","sec":16,"id":5,"n":2225,"red":723,"blue":1505,"clean":258,"cost":4644,"time":30257.78333333326,"land":593,"miss":472,"dr":[0.007640449438202248,-0.010132175121618283,0.025413073998022777],"db":[0.07415730337078652,0.0570548506830947,0.09125975605847833],"dc":[-0.019775280898876403,-0.03233299485675679,-0.007217566940996019],"dt":[-0.4450337078651681,-0.6135648907953992,-0.276502524934937]},{"bank":1,"label":"刚好4","sec":8,"id":0,"n":1064,"red":184,"blue":142,"clean":183,"cost":0,"time":8481.816666666678,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":1,"label":"刚好4","sec":8,"id":3,"n":1064,"red":259,"blue":163,"clean":170,"cost":4256,"time":7696.350000000003,"land":519,"miss":448,"dr":[0.07048872180451128,0.03382732784686618,0.10715011576215638],"db":[0.019736842105263157,-0.0031772703205493087,0.04265095453107562],"dc":[-0.012218045112781954,-0.045126373245228314,0.020690283019664406],"dt":[-0.7382205513784461,-0.8206860422684197,-0.6557550604884725]},{"bank":1,"label":"刚好4","sec":8,"id":5,"n":1064,"red":184,"blue":142,"clean":183,"cost":0,"time":8481.816666666678,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":1,"label":"刚好4","sec":12,"id":0,"n":1064,"red":249,"blue":327,"clean":137,"cost":0,"time":11758.216666666678,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":1,"label":"刚好4","sec":12,"id":3,"n":1064,"red":356,"blue":421,"clean":143,"cost":4256,"time":10726.283333333331,"land":519,"miss":448,"dr":[0.10056390977443609,0.06500651385336918,0.13612130569550301],"db":[0.08834586466165413,0.054679688404296864,0.1220120409190114],"dc":[0.005639097744360902,-0.022308893396535457,0.03358708888525726],"dt":[-0.9698621553884702,-1.1842467920122621,-0.7554775187646783]},{"bank":1,"label":"刚好4","sec":12,"id":5,"n":1064,"red":249,"blue":327,"clean":137,"cost":0,"time":11758.216666666678,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":1,"label":"刚好4","sec":16,"id":0,"n":1064,"red":347,"blue":609,"clean":155,"cost":0,"time":14926.05000000001,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":1,"label":"刚好4","sec":16,"id":3,"n":1064,"red":380,"blue":776,"clean":96,"cost":4256,"time":13527.233333333332,"land":519,"miss":448,"dr":[0.03101503759398496,-0.006753582863817817,0.06878365805178774],"db":[0.15695488721804512,0.12214328040993766,0.1917664940261526],"dc":[-0.05545112781954887,-0.08226800271555687,-0.028634252923540864],"dt":[-1.3146773182957374,-1.6642590733766394,-0.9650955632148355]},{"bank":1,"label":"刚好4","sec":16,"id":5,"n":1064,"red":347,"blue":609,"clean":155,"cost":0,"time":14926.05000000001,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":1,"label":"有余量","sec":8,"id":0,"n":1161,"red":200,"blue":126,"clean":198,"cost":0,"time":9254.933333333342,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":1,"label":"有余量","sec":8,"id":3,"n":1161,"red":235,"blue":160,"clean":143,"cost":4644,"time":8544.416666666668,"land":593,"miss":472,"dr":[0.030146425495262703,-0.0038822071457539978,0.06417505813627941],"db":[0.029285099052540915,0.008668815569764843,0.049901382535316986],"dc":[-0.047372954349698536,-0.07760402195750105,-0.017141886741896026],"dt":[-0.6119867929945445,-0.6863521244030234,-0.5376214615860656]},{"bank":1,"label":"有余量","sec":8,"id":5,"n":1161,"red":235,"blue":160,"clean":143,"cost":4644,"time":8544.416666666668,"land":593,"miss":472,"dr":[0.030146425495262703,-0.0038822071457539978,0.06417505813627941],"db":[0.029285099052540915,0.008668815569764843,0.049901382535316986],"dc":[-0.047372954349698536,-0.07760402195750105,-0.017141886741896026],"dt":[-0.6119867929945445,-0.6863521244030234,-0.5376214615860656]},{"bank":1,"label":"有余量","sec":12,"id":0,"n":1161,"red":269,"blue":325,"clean":140,"cost":0,"time":12840.01666666666,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":1,"label":"有余量","sec":12,"id":3,"n":1161,"red":334,"blue":474,"clean":149,"cost":4644,"time":12054.016666666672,"land":593,"miss":472,"dr":[0.05598621877691645,0.023090661511478483,0.08888177604235442],"db":[0.12833763996554695,0.09406124789086062,0.16261403204023328],"dc":[0.007751937984496124,-0.017465180058798647,0.03296905602779089],"dt":[-0.6770025839793276,-0.8739299379644754,-0.48007522999417973]},{"bank":1,"label":"有余量","sec":12,"id":5,"n":1161,"red":334,"blue":474,"clean":149,"cost":4644,"time":12054.016666666672,"land":593,"miss":472,"dr":[0.05598621877691645,0.023090661511478483,0.08888177604235442],"db":[0.12833763996554695,0.09406124789086062,0.16261403204023328],"dc":[0.007751937984496124,-0.017465180058798647,0.03296905602779089],"dt":[-0.6770025839793276,-0.8739299379644754,-0.48007522999417973]},{"bank":1,"label":"有余量","sec":16,"id":0,"n":1161,"red":359,"blue":731,"clean":147,"cost":0,"time":16321.933333333329,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":1,"label":"有余量","sec":16,"id":3,"n":1161,"red":376,"blue":896,"clean":103,"cost":4644,"time":15331.73333333334,"land":593,"miss":472,"dr":[0.014642549526270457,-0.019419856578481658,0.04870495563102257],"db":[0.1421188630490956,0.10982763280635388,0.17441009329183732],"dc":[-0.03789836347975883,-0.06192227726622783,-0.013874449693289822],"dt":[-0.8528854435831171,-1.174145880145425,-0.5316250070208093]},{"bank":1,"label":"有余量","sec":16,"id":5,"n":1161,"red":376,"blue":896,"clean":103,"cost":4644,"time":15331.73333333334,"land":593,"miss":472,"dr":[0.014642549526270457,-0.019419856578481658,0.04870495563102257],"db":[0.1421188630490956,0.10982763280635388,0.17441009329183732],"dc":[-0.03789836347975883,-0.06192227726622783,-0.013874449693289822],"dt":[-0.8528854435831171,-1.174145880145425,-0.5316250070208093]},{"bank":1,"label":"红方重生中","sec":8,"id":0,"n":348,"red":126,"blue":0,"clean":126,"cost":0,"time":2763.0000000000005,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":1,"label":"红方重生中","sec":8,"id":3,"n":348,"red":0,"blue":0,"clean":0,"cost":1392,"time":2784,"land":200,"miss":142,"dr":[-0.3620689655172414,-0.41263674108272264,-0.3115011899517601],"db":[0,0,0],"dc":[-0.3620689655172414,-0.41263674108272264,-0.3115011899517601],"dt":[0.060344827586206885,0.05109313597632039,0.06959651919609337]},{"bank":1,"label":"红方重生中","sec":8,"id":5,"n":348,"red":48,"blue":0,"clean":48,"cost":948,"time":2775.5500000000006,"land":140,"miss":92,"dr":[-0.22413793103448276,-0.26801537026861594,-0.18026049180034956],"db":[0,0,0],"dc":[-0.22413793103448276,-0.26801537026861594,-0.18026049180034956],"dt":[0.036063218390804605,0.028333258366091907,0.0437931784155173]},{"bank":1,"label":"红方重生中","sec":12,"id":0,"n":348,"red":138,"blue":67,"clean":72,"cost":0,"time":3604.3833333333355,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":1,"label":"红方重生中","sec":12,"id":3,"n":348,"red":52,"blue":87,"clean":43,"cost":1392,"time":4071.6000000000004,"land":200,"miss":142,"dr":[-0.2471264367816092,-0.2938923034232976,-0.2003605701399208],"db":[0.05747126436781609,-0.008510667165101057,0.12345319590073324],"dc":[-0.08333333333333333,-0.12935734579626781,-0.03730932087039884],"dt":[1.3425766283524896,1.153563479266094,1.5315897774388851]},{"bank":1,"label":"红方重生中","sec":12,"id":5,"n":348,"red":77,"blue":86,"clean":50,"cost":948,"time":3914.6666666666665,"land":140,"miss":92,"dr":[-0.1752873563218391,-0.21608016181053075,-0.13449455083314743],"db":[0.05459770114942529,-0.0012277138640480398,0.11042311616289863],"dc":[-0.06321839080459771,-0.09826508730018062,-0.028171694309014797],"dt":[0.8916187739463596,0.7220465310233257,1.0611910168693934]},{"bank":1,"label":"红方重生中","sec":16,"id":0,"n":348,"red":138,"blue":302,"clean":44,"cost":0,"time":4444.383333333336,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":1,"label":"红方重生中","sec":16,"id":3,"n":348,"red":57,"blue":337,"clean":10,"cost":1392,"time":5255.416666666666,"land":200,"miss":142,"dr":[-0.23275862068965517,-0.28197694601849216,-0.18354029536081817],"db":[0.10057471264367816,0.06697830717120311,0.13417111811615323],"dc":[-0.09770114942528736,-0.12994378358034409,-0.06545851527023065],"dt":[2.3305555555555557,1.9628419795649075,2.698269131546204]},{"bank":1,"label":"红方重生中","sec":16,"id":5,"n":348,"red":82,"blue":327,"clean":21,"cost":948,"time":4998.483333333335,"land":140,"miss":92,"dr":[-0.16091954022988506,-0.2042392371543299,-0.1175998433054402],"db":[0.07183908045977011,0.044669473523039155,0.09900868739650107],"dc":[-0.06609195402298851,-0.09223268264408112,-0.0399512254018959],"dt":[1.5922413793103443,1.2647216041259426,1.919761154494746]},{"bank":1,"label":"红方存活","sec":8,"id":0,"n":1877,"red":258,"blue":268,"clean":255,"cost":0,"time":14973.75,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":1,"label":"红方存活","sec":8,"id":3,"n":1877,"red":494,"blue":323,"clean":313,"cost":7508,"time":13456.76666666667,"land":912,"miss":778,"dr":[0.12573255194459243,0.0990553525754319,0.15240975131375298],"db":[0.02930207778369739,0.011108965763291342,0.047495189804103444],"dc":[0.03090037293553543,0.007215184788355308,0.05458556108271555],"dt":[-0.8081957023619234,-0.8719497296315849,-0.7444416750922619]},{"bank":1,"label":"红方存活","sec":8,"id":5,"n":1877,"red":371,"blue":302,"clean":278,"cost":3696,"time":14250.683333333343,"land":453,"miss":380,"dr":[0.06020245071923282,0.041453872148381275,0.07895102929008435],"db":[0.018114011720831113,0.0053478676943067675,0.030880155747355458],"dc":[0.012253596164091636,-0.004085973856363516,0.02859316618454679],"dt":[-0.38522464926300826,-0.43300617893389304,-0.3374431195921235]},{"bank":1,"label":"红方存活","sec":12,"id":0,"n":1877,"red":380,"blue":585,"clean":205,"cost":0,"time":20993.84999999997,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":1,"label":"红方存活","sec":12,"id":3,"n":1877,"red":638,"blue":808,"clean":249,"cost":7508,"time":18708.70000000002,"land":912,"miss":778,"dr":[0.1374533830580714,0.11101836338542354,0.16388840273071925],"db":[0.11880660628662759,0.09304102198386636,0.1445721905893888],"dc":[0.023441662226957913,0.003001276698537298,0.04388204775537853],"dt":[-1.217448055407566,-1.3796905386306328,-1.055205572184499]},{"bank":1,"label":"红方存活","sec":12,"id":5,"n":1877,"red":506,"blue":715,"clean":236,"cost":3696,"time":19897.56666666667,"land":453,"miss":380,"dr":[0.06712839637719765,0.04869243898266385,0.08556435377173147],"db":[0.06925945657964838,0.05048764129900888,0.08803127186028789],"dc":[0.016515716568993075,0.002405792099127852,0.030625641038858297],"dt":[-0.5840614455691704,-0.6999331396641078,-0.4681897514742331]},{"bank":1,"label":"红方存活","sec":16,"id":0,"n":1877,"red":568,"blue":1038,"clean":258,"cost":0,"time":26803.599999999915,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":1,"label":"红方存活","sec":16,"id":3,"n":1877,"red":699,"blue":1335,"clean":189,"cost":7508,"time":23603.55000000002,"land":912,"miss":778,"dr":[0.06979222163026105,0.04169043234539324,0.09789401091512887],"db":[0.1582312200319659,0.13087404416682613,0.18558839589710568],"dc":[-0.036760788492274904,-0.0571342123537712,-0.016387364630778615],"dt":[-1.7048748002131073,-1.9675599427671142,-1.4421896576591005]},{"bank":1,"label":"红方存活","sec":16,"id":5,"n":1877,"red":641,"blue":1178,"clean":237,"cost":3696,"time":25259.299999999963,"land":453,"miss":380,"dr":[0.038891848694725624,0.01974130476290918,0.058042392626542066],"db":[0.07458710708577518,0.05494727671220314,0.09422693745934721],"dc":[-0.011188066062866276,-0.025231223074759272,0.0028550909490267194],"dt":[-0.8227490676611605,-1.0081343802720883,-0.6373637550502328]},{"bank":2,"label":"全部","sec":8,"id":0,"n":2851,"red":358,"blue":302,"clean":356,"cost":0,"time":22758.399999999994,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":2,"label":"全部","sec":8,"id":3,"n":2851,"red":772,"blue":135,"clean":763,"cost":11404,"time":20413.63333333332,"land":1459,"miss":1210,"dr":[0.14521220624342335,0.12355686312424156,0.16686754936260514],"db":[-0.05857593826727464,-0.07086103541815343,-0.04629084111639585],"dc":[0.14275692739389687,0.12119988166273188,0.16431397312506185],"dt":[-0.8224365719630554,-0.8740296794909675,-0.7708434644351433]},{"bank":2,"label":"全部","sec":8,"id":5,"n":2851,"red":349,"blue":302,"clean":347,"cost":160,"time":22760.183333333327,"land":21,"miss":19,"dr":[-0.003156787092248334,-0.005216324647126704,-0.001097249537369963],"db":[0,0,0],"dc":[-0.003156787092248334,-0.005216324647126704,-0.001097249537369963],"dt":[0.0006255115164269853,0.00021631098741339578,0.0010347120454405748]},{"bank":2,"label":"全部","sec":12,"id":0,"n":2851,"red":712,"blue":571,"clean":550,"cost":0,"time":31407.68333333325,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":2,"label":"全部","sec":12,"id":3,"n":2851,"red":1093,"blue":605,"clean":825,"cost":11404,"time":28117.64999999998,"land":1459,"miss":1210,"dr":[0.1336373202385128,0.11099783560590219,0.1562768048711234],"db":[0.011925640126271484,-0.006519372585352786,0.030370652837895754],"dc":[0.09645738337425465,0.0758010880089716,0.1171136787395377],"dt":[-1.1539927510814947,-1.2880688127291693,-1.01991668943382]},{"bank":2,"label":"全部","sec":12,"id":5,"n":2851,"red":710,"blue":567,"clean":553,"cost":160,"time":31431.49999999992,"land":21,"miss":19,"dr":[-0.0007015082427218519,-0.002646160446915179,0.0012431439614714755],"db":[-0.0014030164854437039,-0.003086494524525323,0.0002804615536379149],"dc":[0.001052262364082778,-0.0010101718695194712,0.0031146965976850275],"dt":[0.00835379399041272,0.0008279579213443236,0.015879630059481117]},{"bank":2,"label":"全部","sec":16,"id":0,"n":2851,"red":948,"blue":1236,"clean":620,"cost":0,"time":39782.76666666667,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":2,"label":"全部","sec":16,"id":3,"n":2851,"red":1118,"blue":1650,"clean":581,"cost":11404,"time":35121.1166666666,"land":1459,"miss":1210,"dr":[0.05962820063135742,0.03608998744477203,0.0831664138179428],"db":[0.14521220624342335,0.123469708200658,0.1669547042861887],"dc":[-0.013679410733076113,-0.03387265743154194,0.006513835965389712],"dt":[-1.635092949842162,-1.8543339062306892,-1.4158519934536349]},{"bank":2,"label":"全部","sec":16,"id":5,"n":2851,"red":946,"blue":1237,"clean":618,"cost":160,"time":39814.58333333333,"land":21,"miss":19,"dr":[-0.0007015082427218519,-0.002646160446915179,0.0012431439614714755],"db":[0.00035075412136092597,-0.0011867093327184173,0.0018882175754402694],"dc":[-0.0007015082427218519,-0.0020764643984566727,0.0006734479130129688],"dt":[0.01115982696130013,-0.003643611502384781,0.02596326542498504]},{"bank":2,"label":"刚好4","sec":8,"id":0,"n":2811,"red":349,"blue":302,"clean":347,"cost":0,"time":22440.18333333333,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":2,"label":"刚好4","sec":8,"id":3,"n":2811,"red":772,"blue":135,"clean":763,"cost":11244,"time":20093.633333333324,"land":1438,"miss":1191,"dr":[0.15048025613660618,0.12865593445438586,0.1723045778188265],"db":[-0.05940946282461757,-0.07186668875050584,-0.04695223689872931],"dc":[0.1479900391319815,0.126265229962924,0.169714848301039],"dt":[-0.8347741017431535,-0.8869582996074714,-0.7825899038788355]},{"bank":2,"label":"刚好4","sec":8,"id":5,"n":2811,"red":349,"blue":302,"clean":347,"cost":0,"time":22440.18333333333,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":2,"label":"刚好4","sec":12,"id":0,"n":2811,"red":703,"blue":566,"clean":546,"cost":0,"time":30965.466666666587,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":2,"label":"刚好4","sec":12,"id":3,"n":2811,"red":1086,"blue":604,"clean":818,"cost":11244,"time":27651.616666666647,"land":1438,"miss":1191,"dr":[0.13625044468160796,0.11338711040185034,0.15911377896136558],"db":[0.01351832088224831,-0.005109639644324586,0.032146281408821205],"dc":[0.09676271789398791,0.0759147543281776,0.11761068145979822],"dt":[-1.178886517253649,-1.3144589250056717,-1.043314109501626]},{"bank":2,"label":"刚好4","sec":12,"id":5,"n":2811,"red":703,"blue":566,"clean":546,"cost":0,"time":30965.466666666587,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":2,"label":"刚好4","sec":16,"id":0,"n":2811,"red":939,"blue":1200,"clean":617,"cost":0,"time":39216.54999999999,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":2,"label":"刚好4","sec":16,"id":3,"n":2811,"red":1111,"blue":1613,"clean":580,"cost":11244,"time":34523.08333333328,"land":1438,"miss":1191,"dr":[0.06118818925649235,0.03740056146595984,0.08497581704702487],"db":[0.14692280327285664,0.12493226961519002,0.16891333693052327],"dc":[-0.013162575595873355,-0.033596224297277495,0.007271073105530787],"dt":[-1.6696786434246425,-1.8912969844833636,-1.4480603023659213]},{"bank":2,"label":"刚好4","sec":16,"id":5,"n":2811,"red":939,"blue":1200,"clean":617,"cost":0,"time":39216.54999999999,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":2,"label":"有余量","sec":8,"id":0,"n":40,"red":9,"blue":0,"clean":9,"cost":0,"time":318.2166666666667,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":2,"label":"有余量","sec":8,"id":3,"n":40,"red":0,"blue":0,"clean":0,"cost":160,"time":320,"land":21,"miss":19,"dr":[-0.225,-0.35605870675153417,-0.09394129324846587],"db":[0,0,0],"dc":[-0.225,-0.35605870675153417,-0.09394129324846587],"dt":[0.04458333333333338,0.018523721772512765,0.07064294489415399]},{"bank":2,"label":"有余量","sec":8,"id":5,"n":40,"red":0,"blue":0,"clean":0,"cost":160,"time":320,"land":21,"miss":19,"dr":[-0.225,-0.35605870675153417,-0.09394129324846587],"db":[0,0,0],"dc":[-0.225,-0.35605870675153417,-0.09394129324846587],"dt":[0.04458333333333338,0.018523721772512765,0.07064294489415399]},{"bank":2,"label":"有余量","sec":12,"id":0,"n":40,"red":9,"blue":5,"clean":4,"cost":0,"time":442.2166666666667,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":2,"label":"有余量","sec":12,"id":3,"n":40,"red":7,"blue":1,"clean":7,"cost":160,"time":466.03333333333336,"land":21,"miss":19,"dr":[-0.05,-0.18947851594513193,0.08947851594513191],"db":[-0.1,-0.21743235914499448,0.017432359144994455],"dc":[0.075,-0.07200000000000005,0.22200000000000003],"dt":[0.5954166666666667,0.08495403420648695,1.1058792991268465]},{"bank":2,"label":"有余量","sec":12,"id":5,"n":40,"red":7,"blue":1,"clean":7,"cost":160,"time":466.03333333333336,"land":21,"miss":19,"dr":[-0.05,-0.18947851594513193,0.08947851594513191],"db":[-0.1,-0.21743235914499448,0.017432359144994455],"dc":[0.075,-0.07200000000000005,0.22200000000000003],"dt":[0.5954166666666667,0.08495403420648695,1.1058792991268465]},{"bank":2,"label":"有余量","sec":16,"id":0,"n":40,"red":9,"blue":36,"clean":3,"cost":0,"time":566.2166666666667,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":2,"label":"有余量","sec":16,"id":3,"n":40,"red":7,"blue":37,"clean":1,"cost":160,"time":598.0333333333333,"land":21,"miss":19,"dr":[-0.05,-0.18947851594513193,0.08947851594513191],"db":[0.025,-0.08568539384334514,0.13568539384334516],"dc":[-0.05,-0.14799999999999996,0.04799999999999997],"dt":[0.7954166666666667,-0.24379730486439177,1.834630638197725]},{"bank":2,"label":"有余量","sec":16,"id":5,"n":40,"red":7,"blue":37,"clean":1,"cost":160,"time":598.0333333333333,"land":21,"miss":19,"dr":[-0.05,-0.18947851594513193,0.08947851594513191],"db":[0.025,-0.08568539384334514,0.13568539384334516],"dc":[-0.05,-0.14799999999999996,0.04799999999999997],"dt":[0.7954166666666667,-0.24379730486439177,1.834630638197725]},{"bank":2,"label":"红方重生中","sec":8,"id":0,"n":118,"red":34,"blue":0,"clean":34,"cost":0,"time":937.4333333333335,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":2,"label":"红方重生中","sec":8,"id":3,"n":118,"red":0,"blue":0,"clean":0,"cost":472,"time":944,"land":65,"miss":51,"dr":[-0.288135593220339,-0.37020102044411524,-0.20607016599656275],"db":[0,0,0],"dc":[-0.288135593220339,-0.37020102044411524,-0.20607016599656275],"dt":[0.05564971751412435,0.039745702476114336,0.07155373255213436]},{"bank":2,"label":"红方重生中","sec":8,"id":5,"n":118,"red":25,"blue":0,"clean":25,"cost":160,"time":939.2166666666668,"land":21,"miss":19,"dr":[-0.07627118644067797,-0.12436792599797739,-0.028174446883378564],"db":[0,0,0],"dc":[-0.07627118644067797,-0.12436792599797739,-0.028174446883378564],"dt":[0.0151129943502825,0.005554819871761022,0.024671168828803977]},{"bank":2,"label":"红方重生中","sec":12,"id":0,"n":118,"red":34,"blue":17,"clean":17,"cost":0,"time":1273.4333333333332,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":2,"label":"红方重生中","sec":12,"id":3,"n":118,"red":17,"blue":2,"clean":17,"cost":472,"time":1381.6000000000001,"land":65,"miss":51,"dr":[-0.1440677966101695,-0.23319938348774527,-0.05493620973259371],"db":[-0.1271186440677966,-0.19608449232938532,-0.058152795806207885],"dc":[0,-0.08171988704811632,0.08171988704811632],"dt":[0.9166666666666671,0.5834627509913761,1.249870582341958]},{"bank":2,"label":"红方重生中","sec":12,"id":5,"n":118,"red":32,"blue":13,"clean":20,"cost":160,"time":1297.25,"land":21,"miss":19,"dr":[-0.01694915254237288,-0.06403008547006267,0.03013178038531691],"db":[-0.03389830508474576,-0.07429391599253121,0.006497305823039687],"dc":[0.025423728813559324,-0.024406779661016967,0.07525423728813561],"dt":[0.2018361581920904,0.022806878993515245,0.38086543739066553]},{"bank":2,"label":"红方重生中","sec":16,"id":0,"n":118,"red":34,"blue":108,"clean":8,"cost":0,"time":1609.4333333333332,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":2,"label":"红方重生中","sec":16,"id":3,"n":118,"red":17,"blue":110,"clean":4,"cost":472,"time":1785.6000000000001,"land":65,"miss":51,"dr":[-0.1440677966101695,-0.23319938348774527,-0.05493620973259371],"db":[0.01694915254237288,-0.04075385923807444,0.07465216432282021],"dc":[-0.03389830508474576,-0.0862894179170382,0.01849280774754667],"dt":[1.4929378531073447,0.815526964755999,2.1703487414586906]},{"bank":2,"label":"红方重生中","sec":16,"id":5,"n":118,"red":32,"blue":109,"clean":6,"cost":160,"time":1641.2499999999998,"land":21,"miss":19,"dr":[-0.01694915254237288,-0.06403008547006267,0.03013178038531691],"db":[0.00847457627118644,-0.028793654887939002,0.04574280743031188],"dc":[-0.01694915254237288,-0.050169491525423646,0.01627118644067788],"dt":[0.2696327683615819,-0.08629542103155052,0.6255609577547143]},{"bank":2,"label":"红方存活","sec":8,"id":0,"n":2733,"red":324,"blue":302,"clean":322,"cost":0,"time":21820.966666666667,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":2,"label":"红方存活","sec":8,"id":3,"n":2733,"red":772,"blue":135,"clean":763,"cost":10932,"time":19469.633333333317,"land":1394,"miss":1159,"dr":[0.16392242956458106,0.14187736801639764,0.18596749111276448],"db":[-0.06110501280643981,-0.0739121474076233,-0.048297878205256335],"dc":[0.16136114160263446,0.13941810897436469,0.18330417423090423],"dt":[-0.8603488230272,-0.913709959323846,-0.8069876867305539]},{"bank":2,"label":"红方存活","sec":8,"id":5,"n":2733,"red":324,"blue":302,"clean":322,"cost":0,"time":21820.966666666667,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":2,"label":"红方存活","sec":12,"id":0,"n":2733,"red":678,"blue":554,"clean":533,"cost":0,"time":30134.249999999924,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":2,"label":"红方存活","sec":12,"id":3,"n":2733,"red":1076,"blue":603,"clean":808,"cost":10932,"time":26736.04999999998,"land":1394,"miss":1159,"dr":[0.1456275155506769,0.12242847063839477,0.16882656046295905],"db":[0.017929015733626052,-0.0010503899338815473,0.03690842140113365],"dc":[0.10062202707647273,0.07937602907156173,0.12186802508138374],"dt":[-1.2433955360409832,-1.381546379306314,-1.1052446927756523]},{"bank":2,"label":"红方存活","sec":12,"id":5,"n":2733,"red":678,"blue":554,"clean":533,"cost":0,"time":30134.249999999924,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":2,"label":"红方存活","sec":16,"id":0,"n":2733,"red":914,"blue":1128,"clean":612,"cost":0,"time":38173.33333333329,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]},{"bank":2,"label":"红方存活","sec":16,"id":3,"n":2733,"red":1101,"blue":1540,"clean":577,"cost":10932,"time":33335.51666666661,"land":1394,"miss":1159,"dr":[0.06842297841200147,0.04422349283348248,0.09262246399052046],"db":[0.15075009147457008,0.12822791533068964,0.17327226761845052],"dc":[-0.012806439809732895,-0.03375027874560188,0.008137399126136088],"dt":[-1.770148798633981,-1.995624853768586,-1.544672743499376]},{"bank":2,"label":"红方存活","sec":16,"id":5,"n":2733,"red":914,"blue":1128,"clean":612,"cost":0,"time":38173.33333333329,"land":0,"miss":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0],"dt":[0,0,0]}];
+;
+const Validation=[{"n":1813,"id":0,"red":401,"blue":540,"clean":208,"spent":0,"dr":[0,0,0],"db":[0,0,0],"dc":[0,0,0]},{"n":1813,"id":1,"red":552,"blue":790,"clean":233,"spent":7252,"dr":[0.08328736900165472,0.05665767829103266,0.10991705971227678],"db":[0.13789299503585217,0.11007974255501692,0.16570624751668744],"dc":[0.013789299503585218,-0.006228059533088864,0.0338066585402593]},{"n":1813,"id":2,"red":359,"blue":552,"clean":191,"spent":784,"dr":[-0.023166023166023165,-0.030092511329237414,-0.016239535002808916],"db":[0.006618863761720904,-0.0036354737331431523,0.01687320125658496],"dc":[-0.009376723662437948,-0.015759665081063856,-0.0029937822438120395]},{"n":1813,"id":3,"red":640,"blue":736,"clean":272,"spent":5468,"dr":[0.13182570325427467,0.1077060063203431,0.15594540018820624],"db":[0.10810810810810811,0.08424878163623,0.13196743457998625],"dc":[0.03530060672917816,0.017872583621695592,0.052728629836660726]}];
+;
 const $=id=>document.getElementById(id),canvas=$('view'),paint=scene(canvas);
 let buying=false,pearl=false,lastDraw=-1,s=Mid.encounter(Prices.example),keys={},begun=false,paused=false,ask=false,pointer=null,prev=0,acc=0,stamp=0;
 const fmt=t=>[Math.floor(t/60),Math.floor(t%60)].map(v=>('0'+v).slice(-2)).join(':');
 function text(id,v){if($(id).textContent!==v)$(id).textContent=v}
-function release(){keys={};pointer=null}
+let charge=null,challenge=null;
+function release(){keys={};pointer=null;charge=null;s.marker=null}
 let repeat=false;
 function restart(same=false,mode=!!s.zone,seed=same?s.ai.seed:Math.floor(Math.random()*4294967296)){
- stopMovie();s=mode?Mid.encounter(seed,+$('price').value,+$('bank').value):Mid.start(seed);setupTurn();lastDraw=-1;paint(s,stamp);repeat=false;buying=pearl=false;$('shop').hidden=true;begun=paused=ask=false;acc=0;release();$('info').hidden=true;refresh()
+ leaveRaid();stopMovie();s=mode?Mid.encounter(seed,+$('price').value,+$('bank').value):Mid.start(seed);setupTurn();lastDraw=-1;paint(s,stamp);repeat=false;buying=pearl=false;$('shop').hidden=true;begun=paused=ask=false;acc=0;release();$('info').hidden=true;refresh()
 }
 function switchMode(mode,seed){
  if(begun&&!s.over&&!confirm('将结束当前对局，开始新的练习。继续吗？'))return false;
@@ -789,6 +942,7 @@ function pause(){
  paused=!paused;release();$('info').hidden=true;refresh()
 }
 function reset(same=false){
+ if(challenge){if(same)rechoose();else pickRaid();return}
  if(!begun||s.over||(ask&&repeat===same)){restart(same);return}
  repeat=same;
  ask=true;release();refresh()
@@ -800,6 +954,7 @@ function sheet(){
 }
 
 function shop(open){
+ if(challenge&&challenge.kind!==4)return;
  if(open&&(ask||s.over||s.men[0].dead||paused))return;
  if(open&&!Mid.home(s.men[0])){s.msg='先回蓝岛再打开商店';s.mt=2;return}
  buying=open;release();pearl=false;
@@ -827,7 +982,8 @@ function fillShop(){
 function hint(a,b){
  if(s.over)return s.winner?'红方获胜。按 R 重试。':'红床已拆，红方已出局。';
  if(a.dead)return '重生倒计时 '+Math.ceil(a.dead)+' 秒　'+s.msg;
- if(pearl)return '点击落点使用末影珍珠，按 Q 取消。';
+ if(pearl)return '向目标方向按住鼠标或触屏，十字到达落点时松开。投空也会消耗珍珠。';
+ if(challenge)return raidHint();
  if(a.cut)return (a.cutBed?'拆床':'拆羊毛')+' '+Math.floor(a.cut*100)+'%　继续按住 G';
  if(!begun&&s.zone&&!$('decision').hidden)return '点选路线看本趟结果，或直接用 WASD 移动。你是蓝方，仓库在左岛。';
  if(!begun&&s.zone)return '已带 2 颗。用 W / S 对准左桥，按 A 回家，按 E 存箱。也可以再抢一处，按 J 近战。';
@@ -848,11 +1004,12 @@ function hint(a,b){
 function refresh(){
  const [a,b]=s.men;
  if(a.dead)pearl=false;
- if(s.zone&&$('mission').hidden&&!movie)text('priceTag','珍珠 '+s.price+' 颗');else text('priceTag','');
+ if(challenge){text('tag','拆床练习');text('priceTag','');text('mode','完整开局')}
+ if(!challenge&&s.zone&&$('mission').hidden&&!movie)text('priceTag','珍珠 '+s.price+' 颗');else text('priceTag','');
  const bed=i=>s.bases[i].bed?(s.bases[i].cover?'有护层':'完好'):'破';
  text('beds','蓝床 '+bed(0));text('red','红床 '+bed(1));
  text('seed','种子 '+s.ai.seed);
- text('mode',s.zone?'完整开局':'中岛开练');text('tag',s.zone?'中岛 · 红方起点在'+s.zone:'完整对局');
+ text('mode',s.zone?'完整开局':'中岛开练');if(!challenge)text('tag',s.zone?'中岛 · 红方起点在'+s.zone:'完整对局');
  text('foe','红方 '+(b.dead?'重生 '+Math.ceil(b.dead)+'s':b.hp+' 血 '+Mid.swords[b.sword]+(b.bow?' / 弓':'')));
  text('timer',fmt(s.t)+(keys.t?' ×6':''));
  text('bag','绿宝石 '+a.bag+' / 箱 '+a.chest);
@@ -863,11 +1020,14 @@ function refresh(){
  $('veil').hidden=!(s.over||paused||ask);
  text('title',ask?(repeat?'用同一个种子重试？':'更换随机对手？'):s.over?(s.winner?'红方获胜':'蓝方获胜'):'暂停');
  text('sub',ask?(repeat?'再点同种子重试确认，点画面取消':'R 确认，点画面取消'):s.over?fmt(s.t)+'　击败 '+s.kills+' 次　阵亡 '+s.falls+' 次　·　按 R 再来':'按 P 或点画面继续');
+ if(challenge)raidHUD();
  if($('rec').open&&(!begun||paused||s.over||s.t>lastDraw+.3||s.t<lastDraw)){sheet();lastDraw=s.t}
 }
 function key(k,on){
- if(movie||$('lab').open)return;
- if(on&&s.zone&&!begun&&['w','s','a','d','arrowleft','arrowright','arrowup','arrowdown',' ','j','t','c','g'].includes(k))manual();
+ if(movie||$('lab').open||$('statsBox').open||$('review').open)return;
+ if(challenge&&challenge.kind!==4&&!['r','p','escape'].includes(k))return;
+ if(challenge&&challenge.done){if(k==='r'&&on)pickRaid();return}
+ if(!challenge&&on&&s.zone&&!begun&&['w','s','a','d','arrowleft','arrowright','arrowup','arrowdown',' ','j','t','c','g'].includes(k))manual();
  if(!on){delete keys[k];return}
  if(buying){if(k==='b'||k==='escape')shop(false);else if(/^[1-8]$/.test(k))purchase(+k-1);return}
  if(k==='r'){reset();return}
@@ -878,20 +1038,23 @@ function key(k,on){
  if(['w','s','a','d','arrowleft','arrowright','arrowup','arrowdown',' ','j','t','c','g'].includes(k))begun=true;
  if(k==='h'||k==='e'){Mid.use(s,k);refresh();return}
  if(k==='q'){
-  if(!s.men[0].pearl){s.mt=2;s.msg='没有末影珍珠'}else pearl=!pearl;
+  if(!s.men[0].pearl){s.mt=2;s.msg='没有末影珍珠'}else{pearl=!pearl;charge=null;s.marker=null;}
   refresh();return
  }
  keys[k]=true;
 }
 function frame(t){
  const elapsed=Math.min(.1,(t-(prev||t))/1000);prev=t;
- if(!paused&&!ask&&!s.over&&!buying&&!movie&&!$('lab').open&&!$('review').open){
+ if(!paused&&!ask&&!s.over&&!buying&&!movie&&!challenge?.done&&!$('statsBox').open&&!$('lab').open&&!$('review').open){
   stamp+=elapsed;
   if(begun){
-   acc+=elapsed*(keys.t?6:1);
-   while(acc>=Mid.dt){
+   acc+=elapsed*(challenge&&challenge.kind!==4?challenge.speed:keys.t?6:1);
+   while(acc>=Mid.dt&&!s.over&&!challenge?.done){
     acc-=Mid.dt;
-    Mid.step(s,{x:+!!(keys.d||keys.arrowright)-!!(keys.a||keys.arrowleft),y:+!!(keys.s||keys.arrowdown)-!!(keys.w||keys.arrowup),build:keys.c,bed:keys.g,sneak:keys.shift,melee:keys.j,fire:pointer||keys[' '],target:pointer})
+    if(charge){charge.n++;s.marker=Raid.target(s.men[0],charge.angle,charge.n)}
+    const control={x:+!!(keys.d||keys.arrowright)-!!(keys.a||keys.arrowleft),y:+!!(keys.s||keys.arrowdown)-!!(keys.w||keys.arrowup),build:keys.c,bed:keys.g,sneak:keys.shift,melee:keys.j,fire:pointer||keys[' '],target:pointer};
+    if(challenge)tickRaid(control);else Mid.step(s,control);
+    if(s.men[0].dead){charge=null;s.marker=null;pearl=false}
    }
   }
   paint(s,stamp);refresh()
@@ -909,19 +1072,39 @@ $('csv').onclick=()=>{
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(v=>v.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='mid-runs.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 };
 document.addEventListener('keydown',e=>{
- if($('review').open||$('lab').open||e.target.tagName==='SELECT'||e.ctrlKey||e.altKey||e.metaKey)return;
+ if($('review').open||$('lab').open||$('statsBox').open||e.target.tagName==='SELECT'||e.ctrlKey||e.altKey||e.metaKey)return;
  let k=e.key.toLowerCase();if(k===' '||k.startsWith('arrow'))e.preventDefault();
  if(!e.repeat)key(k,true)
 });
 document.addEventListener('keyup',e=>key(e.key.toLowerCase(),false));
 function aim(e){let b=canvas.getBoundingClientRect();pointer={x:(e.clientX-b.left)*512/b.width,y:(e.clientY-b.top)*256/b.height+9}}
-canvas.onpointerdown=e=>{if(e.button===0&&!movie){if(s.zone&&!begun)manual();if(pearl){let r=canvas.getBoundingClientRect();Mid.use(s,'q',{x:(e.clientX-r.left)*512/r.width,y:(e.clientY-r.top)*256/r.height});pearl=false;refresh();return}canvas.setPointerCapture(e.pointerId);aim(e);begun=true}};
-canvas.onpointermove=e=>{if(pointer)aim(e)};canvas.onlostpointercapture=canvas.onpointercancel=canvas.onpointerup=()=>pointer=null;
+function rotate(e){const b=canvas.getBoundingClientRect(),a=s.men[0];charge.angle=Math.atan2((e.clientY-b.top)*256/b.height-a.y,(e.clientX-b.left)*512/b.width-a.x)}
+canvas.onpointerdown=e=>{
+ if(e.button!==0||movie||ask||paused||buying||s.over||charge||challenge?.done)return;
+ if(challenge&&challenge.kind!==4&&!(challenge.kind===2&&pearl))return;
+ if(!challenge&&s.zone&&!begun)manual();
+ canvas.setPointerCapture(e.pointerId);
+ if(pearl){
+  if(!s.men[0].pearl||s.orb)return;
+  charge={id:e.pointerId,n:0};rotate(e);begun=true;return
+ }
+ aim(e);begun=true
+};
+canvas.onpointermove=e=>{if(charge?.id===e.pointerId)rotate(e);else if(pointer)aim(e)};
+canvas.onpointerup=e=>{
+ if(charge?.id===e.pointerId){
+   rotate(e);const to=Raid.target(s.men[0],charge.angle,Math.max(1,charge.n));
+   Mid.use(s,'q',to);if(challenge)challenge.hand=[charge.n,to.x.toFixed(1),to.y.toFixed(1)];
+   pearl=false;charge=null;s.marker=null;refresh()
+ }
+ pointer=null
+};
+canvas.onpointercancel=canvas.onlostpointercapture=e=>{if(charge?.id===e.pointerId){charge=null;s.marker=null}pointer=null};
 for(let el of document.querySelectorAll('[data-k]')){
  el.onpointerdown=e=>{e.preventDefault();el.setPointerCapture(e.pointerId);key(el.dataset.k,true)};
  el.onlostpointercapture=el.onpointerup=el.onpointercancel=()=>key(el.dataset.k,false)
 }
-window.addEventListener('blur',()=>{release();if(begun&&!s.over&&!paused&&!ask&&!buying&&!$('lab').open&&!$('review').open)pause()});
+window.addEventListener('blur',()=>{release();if(!challenge?.done&&!$('statsBox').open&&begun&&!s.over&&!paused&&!ask&&!buying&&!$('lab').open&&!$('review').open)pause()});
 
 ;
 // The game and the replay use the very same simulation. Only the summary is cached.
@@ -1016,7 +1199,7 @@ function stopMovie(){
  $('rec').inert=false;$('touch').inert=false;showing=false;
 }
 function setupTurn(){
- stopMovie();$('decision').hidden=false;$('demoBar').hidden=true;
+ stopMovie();$('resumeRaid').hidden=true;$('decision').hidden=false;$('demoBar').hidden=true;
  $('mission').hidden=!s.zone;paint(s,stamp);$('rec').open=false;
  if(!s.zone)return;
  text('north','北点 +'+s.gems[1].n);text('south','南点 +'+s.gems[3].n);
@@ -1031,9 +1214,9 @@ function watch(id,fixed=false){
  if(movie||!s.zone)return;
  if(paused||ask||buying){paused=ask=buying=false;$('shop').hidden=true;$('veil').hidden=true}
  release();$('info').hidden=true;$('rec').open=false;
- let f=$('duel').checked,r=id===-1?Study.testPrice(s,fixed,f,true):Study.run(s,id,true,0,f,true);
+ let f=$('duel').checked,r=id===-1?Study.testPrice(s,fixed,f,true):Study.run(s,id,true,0,f,true,0,true);
  let label=r.route||['即返','北点','','南点'][id];
- $('decision').hidden=true;$('demoBar').hidden=false;$('nextPrice').hidden=true;
+ $('resumeRaid').hidden=true;$('decision').hidden=true;$('demoBar').hidden=false;$('nextPrice').hidden=true;
  for(let k of ['buy','rule','pause','reset','retry','mode','duel','price','bank','priceOpen'])$(k).disabled=true;
  $('rec').inert=true;$('touch').inert=true;
  text('againPrice','停止演示');text('result',label+'  ·  '+(f?'近战还击':'只走位')+'  ·  正在返程');
@@ -1046,6 +1229,7 @@ function watch(id,fixed=false){
   text('result',label+' · '+(r.ok?'存回 '+r.stored+' 颗':'阵亡，被夺 '+r.loss+' 颗')+' · '+r.time.toFixed(2)+' 秒 · '+(r.bought?'已买到珍珠':r.ok?'还差 '+(s.price-a.chest)+' 颗':'未能购买'));
   if(r.bought)text('bag','箱内剩 '+(a.chest-s.price)+' 颗 · 珍珠 1');
   text('msg','重选路线可从同一起点再试。点“定价实验”查看 3,000 个局面的结果。');
+  if(r.bought&&r.atHome){$('resumeRaid').hidden=false;$('resumeRaid').onclick=()=>enterRaid(r.atHome)}
   text('againPrice','重选路线');$('nextPrice').hidden=false;
   $('mode').disabled=$('retry').disabled=$('reset').disabled=$('priceOpen').disabled=false;$('price').disabled=$('bank').disabled=false;
  }
@@ -1073,6 +1257,136 @@ $('saveLab').onclick=()=>{
  let a=document.createElement('a');let str='售价,箱存,近战开关,固定路线开关,局面数,计划绕路,计划两点,阵亡,买到,总帧数,购入总帧数,净收益,五秒购入数\r\n'+Prices.agg.map(r=>r.join(',')).join('\r\n');
  a.href=URL.createObjectURL(new Blob(['\ufeff'+str],{type:'text/csv;charset=utf-8'}));a.download='prices.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 };
-setupTurn();refresh();requestAnimationFrame(frame);
+
+
+;
+let historyRows=[],sessionRows=[],fast=1;
+const viewStats=$('statsBox'),raidName=['','走桥','自己投','演示','全程手动'];
+function leaveRaid(){
+ challenge=null;charge=null;
+ for(let id of ['session','raidBox','harvestTab'])$(id).hidden=true;
+ for(let id of ['trialTab','touch','help','rec','buy','study'])$(id).hidden=false;
+ $('buy').disabled=false;$('mode').disabled=false
+}
+function enterRaid(src,retry=false){
+ stopMovie();release();buying=paused=begun=ask=pearl=false;acc=prev=0;
+ if(!retry)historyRows=[];
+ s=structuredClone(src);
+ challenge={src,kind:0,done:false,speed:1};
+ for(let id of ['mission','shop','info','veil','during','trialTab','touch','help','rec','buy','study'])$(id).hidden=true;
+ for(let id of ['act','raidBox','harvestTab'])$(id).hidden=false;
+ $('session').hidden=!historyRows.length;
+ $('cases').value=String(src.ai.seed);if($('cases').selectedIndex<0)$('cases').value='';
+ text('question','存回后有 '+s.men[0].chest+' 颗，花 '+s.price+' 颗买珍珠抢攻吗？');
+ paint(s,stamp);refresh()
+}
+function pickRaid(){
+ let i=1800001+Math.floor(Math.random()*3000);
+ for(let j=0;j<3000;j++){
+  let src=Raid.source(1800001+((i-1800001+j)%3000));
+  if(src&&src.men[0].chest>=4)return enterRaid(src)
+ }
+}
+function rechoose(){enterRaid(challenge.src,true)}
+function launchRaid(kind,policy){
+ const src=challenge.src;enterRaid(src,true);
+ const k=policy?2:+$('scatter').value;
+ const turn=Raid.init(src,kind===3||kind===2,k);
+ s=turn.s;
+ if(kind===2)turn.aim=null;
+ Object.assign(challenge,{kind,k,policy,turn,speed:kind===1||kind===3?fast:1});
+ begun=kind===1||kind===3;pearl=kind===2;
+ $('act').hidden=true;$('during').hidden=false;
+ $('speed').hidden=kind===4||kind===2;$('buy').hidden=$('touch').hidden=$('help').hidden=kind!==4;
+ text('question',policy?policy+' · '+(kind===3?'买珍珠抢攻（中等偏差）':'留资源走桥'):kind===2?'手投珍珠，落地后自动进攻':kind===1?'走桥进攻，保留库存':kind===3?'自动投珠 · '+Raid.names[k]+'偏差':'手动进攻 · B 买珍珠，Q 瞄准，G 拆床');
+ paint(s,stamp);refresh()
+}
+function raidHint(){
+ let c=challenge;
+ if(!c.kind&&s.men[1].dead)return '红方将在 '+s.men[1].dead.toFixed(1)+' 秒后在红岛重生。你有余钱，但现在是抢攻的好时机吗？';
+ if(!c.kind)return historyRows.length?'换个选择，复用刚才的库存、血量和敌人位置。':'你是蓝方。看清红方位置，争取 12 秒内拆掉红床、保住蓝床。自己投只需控制方向与松手时机。';
+ if(c.done)return '对照已记录。重选可从同一时刻再试，点“换对手”进入另一局。';
+ if(c.kind===4&&!begun)return '按 B 买珍珠或直接移动，商店内计时暂停。近战 J，靠近红床按住 G。';
+ if(s.orb)return '珍珠飞行中，掷空会消耗珍珠并留在原地。';
+ if(s.mt>0)return s.msg;
+ if(s.men[1].cut)return '红方正在拆你的床！';
+ if(!s.bases[1].bed)return '红床已破。回防蓝床，观察到 12 秒结束。';
+ if(c.kind===4)return '按住 G 拆护层和床。按 J 近战。按 Q 后蓄力放开投珠。';
+ return '观察红方是否回防。落空会改走陆路，所有路线使用相同近战判定。'
+}
+function raidHUD(){
+ const c=challenge;
+ text('tag','拆床练习');text('reset','换对手 R');
+ $('pause').disabled=!c.kind||c.done||buying;
+ $('cases').disabled=!!c.kind&&!c.done;
+ if(!c.kind)return;
+ const t=c.turn,sec=(s.tick-t.start)/60;
+ text('speed','速度 ×'+c.speed);
+ text('timer','+'+sec.toFixed(1)+'s');
+ const status=c.kind===2&&!begun?'在地图上按住，十字到达红床时松开':charge?'瞄准中 · '+Math.min(480,charge.n*5)+' px':s.landing|| (c.kind===3?'蓄力中':c.kind===1?'步行':'手动');
+ text('status',status+'　'+sec.toFixed(1)+' / 12 秒　'+(t.red?'已拆红床':'红床未破')+' · '+(t.blue?'蓝床失守':'蓝床还在'));
+ if(c.done){$('veil').hidden=true;text('msg',c.note||raidHint())}
+}
+function tickRaid(control){
+ const c=challenge,t=c.turn;
+ const manual=c.kind===4||c.kind===2&&!s.landing;
+ Raid.advance(t,manual?control:null);
+ if(s.tick-t.start>=720||s.over){
+  c.done=true;begun=false;release();pearl=false;
+  const label=c.policy?c.policy+(c.kind===1?' · 走桥':' · 投珠'):raidName[c.kind]+(c.kind===3?' · '+Raid.names[c.k]:'');
+  const seconds=f=>f===null?'未破':(f/60).toFixed(2)+' 秒';
+  const values=[label,s.landing||(c.kind===1?'步行':'未投出'),seconds(t.red),seconds(t.blue),s.buys.filter(r=>r[1]==='末影珍珠').reduce((v,u)=>v+u[2],0)+' 颗'];
+  historyRows.push(values);sessionRows.push([s.ai.seed,s.price,c.src.men[0].chest,...values,...(c.hand||['','',''])]);
+  $('past').innerHTML=historyRows.slice(-6).map(r=>'<tr>'+r.map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
+  $('session').hidden=false;$('speed').hidden=$('touch').hidden=$('buy').hidden=true;
+  $('act').hidden=false;text('question',t.red?t.blue?'双方换床':'红床已拆，蓝床仍在':t.blue?'蓝床失守':'双方床都在');
+  text('againTry','重选');
+  const sim=Raid.run(c.src,c.kind===1,2,12);
+  const vs=c.kind===1?'中等偏差投珠':'走桥';
+  const delta=f=>f===null?'未破':(f/60).toFixed(2)+' 秒破';
+  c.note='同局对照 · '+vs+'时，红床'+delta(sim.red)+'，蓝床'+delta(sim.blue)+'。可换路线重试。'
+ }
+}
+function exportLocal(name,rows){
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(x=>x.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));
+ a.download=name+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1500)
+}
+let validation=false;
+const alt=['全程走桥','每局投珠','有余再买','看重生'];
+$('toggleStudy').onclick=()=>{validation=!validation;showTotals()};
+function showTotals(){
+ $('conditions').hidden=validation;
+ text('toggleStudy',validation?'← 回到分组对照':'查看新局面验证 →');
+ if(validation){
+  text('rangeNote','新抽 3,000 局，空箱，1,813 局可购。固定观察 12 秒，投珠用中等偏差。');
+  $('rates').innerHTML=Validation.map(r=>'<tr class="'+(r.id===3?'active':'')+'">'+[alt[r.id],'—',...[r.red,r.blue,r.clean].map(n=>Raid.pct(n/r.n)),(r.spent/r.n).toFixed(2)+' 颗'].map(v=>'<td>'+v+'</td>').join('')+'</tr>').join('');
+  text('compareNote','红方重生中先走桥，其余投珠。与每局投珠相比，拆且保多 39 局，增加 2.2 个百分点，平均每局少花 0.98 颗。丢床率仍高于全程走桥。新组只记录床况与支出。');
+  return
+ }
+ const b=+$('cash').value,sec=+$('horizon').value,label=$('segment').value;
+ let data=Trials.filter(r=>r.bank===b&&r.sec===sec&&r.label===label);
+ text('rangeNote',data.length?'3,000 个预设局面中，符合条件的有 '+data[0].n+' 个。每行都使用这批局面。':'没有满足该条件的局面。');
+ $('rates').innerHTML=data.map(r=>{
+  const p=n=>Raid.pct(n/r.n),name=['全程走桥','投珠 · 准确','投珠 · 轻微','投珠 · 中等','投珠 · 较大','有余再买'][r.id];
+  return '<tr class="'+(r.id===3?'active':'')+'">'+[name,r.id===0?'—':p(r.land),p(r.red),p(r.blue),p(r.clean),(r.cost/r.n).toFixed(2)+' 颗'].map(v=>'<td>'+v+'</td>').join('')+'</tr>'
+ }).join('');
+ const f=x=>(x>0?'+':'')+(100*x).toFixed(1);
+ const r=data.find(r=>r.id===3);
+ text('compareNote',r?'中等偏差投珠相对走桥，拆床率 '+f(r.dr[0])+'、丢床率 '+f(r.db[0])+'、拆且保 '+f(r.dc[0])+' 个百分点。拆且保差值的近似 95% 区间为 ['+f(r.dc[1])+', '+f(r.dc[2])+'] 个百分点。':'可切换其他组别查看。')
+}
+$('dataOpen').onclick=()=>{release();showTotals();viewStats.showModal()};
+$('dismiss').onclick=()=>viewStats.close();viewStats.onclose=()=>{prev=0};
+for(let id of ['cash','segment','horizon'])$(id).onchange=showTotals;
+$('downloadRaid').onclick=()=>exportLocal('攻床模拟',[['箱存','分组','观察秒数','策略','样本','拆红床','丢蓝床','拆且保','总支出','落在红岛','落空'],...Validation.map(r=>[0,'新局面',12,alt[r.id],r.n,r.red,r.blue,r.clean,r.spent,'','']),...Trials.map(r=>[r.bank,r.label,r.sec,['走桥','准确','轻微','中等','较大','有余再买'][r.id],r.n,r.red,r.blue,r.clean,r.cost,r.land,r.miss])]);
+$('personal').onclick=()=>exportLocal('本次试玩',[['种子','单价','返程库存','操作','落点','拆红床','丢蓝床','绿宝石花费','手投帧数','目标X','目标Y'],...sessionRows]);
+$('speed').onclick=()=>{fast=fast===1?2:fast===2?4:1;challenge.speed=fast};
+$('againTry').onclick=rechoose;
+['footBtn','throwBtn','demoThrow','manualFight'].forEach((id,k)=>$(id).onclick=()=>launchRaid(k+1));
+$('trialTab').onclick=()=>{if(!begun||s.over||confirm('结束本局，转到拆床练习？'))pickRaid()};
+$('harvestTab').onclick=()=>{if(!begun||confirm('结束当前挑战，回到中岛？')){const seed=challenge.src.ai.seed;$('bank').value=challenge.src.bank;$('price').value=challenge.src.price;restart(false,true,seed)}};
+$('saveUp').onclick=()=>launchRaid(challenge.src.men[0].chest>challenge.src.price?3:1,'有余再买');
+$('watchRespawn').onclick=()=>launchRaid(challenge.src.men[1].dead?1:3,'看重生');
+$('cases').onchange=()=>{let v=+$('cases').value;if(v)enterRaid(Raid.source(v));else pickRaid()};
+enterRaid(Raid.source(1800010));requestAnimationFrame(frame);
 </script>
 </html>
