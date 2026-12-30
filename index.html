@@ -110,12 +110,65 @@ p{margin:6px 0}#touch{display:none;user-select:none;-webkit-user-select:none;tou
 #raidBox #manualFight{color:#aed9fb}
 #touch button{font-size:13px}
 @media(max-width:750px){#raidBox,#statsBox{padding:7px 9px}#raidBox #status,#raidBox .minor,#statsBox p,#session td{font-size:12px}#raidBox button,#raidBox select,#statsBox button{padding:4px 6px}#raidBox .acts{gap:5px}#statsBox{font-size:12px}header .row{gap:7px}#statsBox h2{font-size:15px}}
+#raidBox #bothPlay{color:#192327;background:#97dac3;border:1px solid #a3e5cf;font-weight:bold;padding-inline:14px}
+#raidBox #throwBtn{background:#363a47;border-color:#677b80;color:#cefaec;font-weight:normal}
+#raidBox #tactics{margin-left:auto;background:none;color:#c0c6d1;border-color:transparent}
+#raidBox #moreWays{padding:8px 0 0;border-top:1px solid #40434c}
+#duelView{padding:16px 20px;background:#20222b;color:#ecedea;border:1px solid #616675;width:min(1100px,97vw);max-width:97vw;max-height:96dvh;font-size:14px;line-height:1.55;font-variant-numeric:tabular-nums}
+#duelView::backdrop{background:#101119d9}
+#duelView h2{font-size:18px;margin:0;color:#ffe1a0}
+#duelView button,#duelView select{font:inherit;background:#323642;color:#fff2d0;padding:4px 10px;border:1px solid #5a606e;white-space:nowrap}
+#duelView button:hover{border-color:#ffda92;text-decoration:none}
+#duelView .row{gap:8px}
+#duelView #duelStop{background:#99d8c6;color:#161d25;border-color:#99d8c6;font-weight:bold;min-width:68px}
+#duelView #duelLine{color:#bec6cf;margin:5px 0 9px}
+#duelView .pairGrid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+#duelView .pairGrid section{min-width:0;background:#2a2d38}
+#duelView .pairGrid .row{padding:6px 10px;gap:2px}
+#duelView b{color:#a5e5d1}
+#duelView .pairGrid canvas{cursor:default}
+#duelView .pathLog{margin:0;padding:6px 10px;color:#fee5ad;font-size:13px;min-height:32px}
+#duelView .pathTime{color:#d4dce6;font-size:13px}
+#duelView .controls{display:flex;align-items:center;gap:10px;margin:12px 0 8px}
+#duelSeek{flex:1;min-width:40px;accent-color:#9edcca;cursor:pointer}
+#duelView #duelTime{white-space:nowrap}
+#duelView .lesson{background:#2b353c;color:#edf1ed;border-left:3px solid #9edcca;padding:8px 12px;margin:0}
+#duelView .extraRule{color:#bcc5ce;font-size:13px;margin:8px 0 0}
+#duelView #duelStudy{margin-top:12px;border-top:1px solid #484b57;padding-top:9px}
+#duelView summary{color:#ffda92;font-weight:bold}
+#duelView .tablePane{overflow:auto}
+#duelView table{margin:6px 0}
+#duelView th,#duelView td{padding:4px 8px;text-align:right}
+#duelView th:first-child,#duelView td:first-child{text-align:left;padding-left:0}
+#duelView th{color:#c4cad7}
+#duelView .caseInfo{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0}
+#duelView .caseInfo span{color:#c4cad7}
+#duelView #duelLearn{font-size:14px;color:#a6e2ce}
+#duelView .row .grow{flex:1}
+#duelView #duelClose{margin-left:auto}
+@media(max-width:740px){
+ #duelView{font-size:12px;padding:9px 10px}#duelView h2{font-size:15px}
+ #duelView .pairGrid{grid-template-columns:1fr;gap:6px}
+ #duelView .pairGrid canvas{max-width:min(100%,50dvh);margin:auto}
+ #duelView .pairGrid .row,#duelView .pathLog{padding:3px 6px;min-height:0}
+ #duelView .controls{gap:5px;margin:7px 0}
+ #duelView .pathLog,#duelView .pathTime,#duelView .extraRule,#duelView #duelLearn{font-size:12px}
+ #duelView button,#duelView select{padding:4px 6px}#duelView #duelStop{min-width:48px}
+ #duelView th,#duelView td{padding:4px 3px}
+ #duelView #duelLine{margin:3px 0 6px}#duelView .lesson{padding:6px}
+ #raidBox #bothPlay{padding-inline:6px}#raidBox #tactics{margin-left:0}
+ #session th,#session td{padding-right:5px}
+}
+@media(max-height:550px) and (orientation:landscape){#duelView .pairGrid{grid-template-columns:1fr 1fr}#duelView .pairGrid canvas{max-width:min(100%,86dvh)}}
 </style>
 <main>
 <header><h1>中岛练习 <small> / <span id="tag">完整对局</span></small></h1><div class="row"><span id="beds"></span><span id="red"></span><span id="timer"></span><button id="trialTab">拆床练习</button><button id="harvestTab">中岛抢点</button><button id="mode">中岛开练</button><button id="pause">暂停 P</button><button id="reset">换对手 R</button></div></header>
 <div id="raidBox" hidden>
 <div class="row"><b id="question">拆床练习</b><label class="minor">局面 <select id="cases"><option value="1800010">东侧对峙</option><option value="1800019">西口遇敌</option><option value="1800033">库存充足</option><option value="">随机局面</option></select></label><button id="dataOpen">拆床数据 ↗</button></div>
-<div class="acts" id="act"><button id="throwBtn">买珠自己投</button><button id="footBtn">走桥</button><button id="demoThrow">投掷演示</button><label class="minor">演示偏差 <select id="scatter"><option value="0">准确</option><option value="1">轻微</option><option value="2" selected>中等</option><option value="3">较大</option></select></label><button id="saveUp">有余再买</button><button id="watchRespawn">看重生</button><button id="manualFight">全程手动</button></div>
+<div id="act"><div class="acts">
+<button id="bothPlay">▶ 同局对照</button><button id="throwBtn">买珠自己投</button><button id="footBtn">走桥进攻</button>
+<button id="tactics" aria-expanded="false" aria-controls="moreWays">更多操作 ＋</button></div>
+<div id="moreWays" class="acts" hidden><button id="demoThrow">投掷演示</button><label class="minor">演示偏差 <select id="scatter"><option value="0">准确</option><option value="1">轻微</option><option value="2" selected>中等</option><option value="3">较大</option></select></label><button id="saveUp">有余再买</button><button id="watchRespawn">看重生</button><button id="manualFight">全程手动</button></div></div>
 <div id="during" class="acts" hidden><span id="status" aria-live="polite"></span><button id="speed">速度 ×1</button><button id="againTry">重选</button></div>
 </div>
 <div id="mission">
@@ -141,11 +194,29 @@ p{margin:6px 0}#touch{display:none;user-select:none;-webkit-user-select:none;tou
 <button id="retry">同种子重试</button><small id="seed"></small><button id="study">中岛路线对照</button><a href="https://54541-creator.github.io/mid-island/report.pdf" target="_blank" rel="noopener">分析报告</a><button id="rule">练习说明</button></footer>
 <div id="info" hidden>
 <p>你控制蓝方。双方移速相同，正常走每秒 57 像素，搭桥和潜行每秒 29 像素。红方有抢点、追击、封桥、游射四种倾向，遇到近战、残血或资源变化时会改变行动。游射型开局会先攒金买弓和箭。按 R 换对手，点“同种子重试”可复用这局的随机数。相同操作才能重现相同对局。按 B 买羊毛，按 1 购买后按 B 关店。沿小路按住 C 和 D 边走边铺，每段桥有 8 个空格。两端都能接着铺。上桥后走出边缘会跌落。搭桥与潜行能防失足，挡不住击退。</p>
-<p>“拆床练习”从回家存箱后开始。先选自己投或走桥，观察 12 秒内的双方床况。有余再买按买后至少留 1 颗判断。看重生会在红方等待重生时走桥，否则投掷。两者固定用中等偏差。自己投只操作投掷，落地后由同一脚本负责战斗。“全程手动”可通过商店买珍珠，自行移动并拆床。“中岛抢点”进入预设中局。点选路线观看脚本演示，或点击“手动操作”自己走位。定价实验可以切换珍珠售价和箱内存量，完整开局统一为 4 颗。桥已铺好，你带着 2 颗绿宝石，红方随机从东桥、东侧、南北两翼或西口出发。按 R 换局面。想复盘固定样本，可在“中岛路线对照”里选择局面并从起点接手。练习第一趟记录包含初始携带的 2 颗，存箱后可以继续拆床。</p>
+<p>“拆床练习”从回家存箱后开始。点击“同局对照”可同步看两条路线。点“更多操作”可单独演示、选择投掷偏差或全程手动。先选自己投或走桥，观察 12 秒内的双方床况。有余再买按买后至少留 1 颗判断。看重生会在红方等待重生时走桥，否则投掷。两者固定用中等偏差。自己投只操作投掷，落地后由同一脚本负责战斗。“全程手动”可通过商店买珍珠，自行移动并拆床。“中岛抢点”进入预设中局。点选路线观看脚本演示，或点击“手动操作”自己走位。定价实验可以切换珍珠售价和箱内存量，完整开局统一为 4 颗。桥已铺好，你带着 2 颗绿宝石，红方随机从东桥、东侧、南北两翼或西口出发。按 R 换局面。想复盘固定样本，可在“中岛路线对照”里选择局面并从起点接手。练习第一趟记录包含初始携带的 2 颗，存箱后可以继续拆床。</p>
 <p>靠近自己的床按 G，花 4 块羊毛加一层防护。到红床旁按住 G，先拆羊毛再拆床，受击或离开会打断。没床仍可战斗，再次阵亡才会出局。床还在时阵亡，5 秒后可重生。</p>
 <p>各岛每秒产 1 铁、每 2 秒产 1 金。回家自动收取，B 买装备时单机暂停。随身资源和普通装备会随阵亡丢失，剪刀与箱内绿宝石保留。敌方击落你时会拿走随身铁、金和绿宝石。</p>
 <p>走近中岛资源点自动拾取。回蓝岛按 E 存箱，商店买珍珠会用到箱内库存。普通弓另购箭，左键瞄准或按空格朝对手射箭。按 Q，向目标方向按住鼠标或触屏，等十字到达落点时松开。珍珠飞行需要时间，扔到空中也会消耗。再次按 Q 可取消瞄准。点画面或 P 继续。</p></div>
 </main>
+<dialog id="duelView" aria-labelledby="duelTitle">
+ <div class="row"><h2 id="duelTitle">走桥还是投珠？</h2>
+ <select id="duelCase" aria-label="对照局面"><option value="0">当前局面</option><option value="1800010">东侧对峙</option><option value="1800019">西口遇敌</option><option value="1800033">库存充足</option></select>
+ <button id="duelClose">返回练习 ×</button></div>
+ <p id="duelLine"></p>
+ <div class="pairGrid">
+  <section><div class="row"><b>走桥进攻</b><span class="pathTime" id="bridgeEvent"></span></div><canvas id="bridgeFilm" width="512" height="256" aria-label="保留绿宝石，沿桥进攻"></canvas><p class="pathLog" id="bridgeLog"></p></section>
+  <section><div class="row"><b id="buyLabel">买珠抢攻</b><span class="pathTime" id="pearlEvent"></span></div><canvas id="pearlFilm" width="512" height="256" aria-label="购买珍珠，投掷至红岛"></canvas><p class="pathLog" id="pearlLog"></p></section>
+ </div>
+ <div class="controls"><button id="duelStop">暂停</button><input id="duelSeek" type="range" min="0" max="720" step="1" value="0" aria-label="对照时间轴"><span id="duelTime">0.00 / 12 秒</span><button id="duelEnd">看结果</button></div>
+ <p class="lesson" id="duelStory" aria-live="polite"></p>
+ <p class="extraRule">两路从同一帧开始，蓝方由脚本操作。投珠为中等偏差，走桥不花绿宝石。可拖动进度条复看。</p>
+ <details id="duelStudy"><summary>守家时怎么选？查看 1,813 个可购买局面</summary>
+ <div class="caseInfo"><select id="redState" aria-label="验证组的红方状态"><option value="all">全部局面</option><option value="dead">红方等待重生</option><option value="live">红方仍在场</option></select><span id="subCount"></span></div>
+ <div class="tablePane"><table><thead><tr><th>进攻策略</th><th>拆且保</th><th>都保床</th><th>换床</th><th>仅己丢</th><th>保床率</th></tr></thead><tbody id="choiceTable"></tbody></table></div>
+ <p id="duelLearn"></p>
+ <p class="extraRule">前四项为互斥的局数，蓝方保床率包含“拆且保”和“都保床”。“看重生”在红方等重生时走桥，其余时候投珠。“有余再买”要求买后至少留 1 颗。验证组出发前箱内为空，售价 4 颗，观察 12 秒，投掷偏差为中等。未计入队友或后续消费。</p></details>
+</dialog>
 <dialog id="statsBox"><div class="row"><h2>一枚珍珠，能换来什么？</h2><button id="dismiss">返回练习 ×</button></div>
 <p>下表固定开局背包 2 颗，按缺口抢点，售价 4 颗。只取回家后确实买得起的局面，在同一次存箱后分别试走桥和投掷，拆床后都尝试回防。击破红床且蓝床仍在，计入“拆且保”。</p>
 <div class="row"><button id="toggleStudy">查看新局面验证 →</button><div class="row" id="conditions"><label>出发前箱存 <select id="cash"><option>0</option><option>1</option><option>2</option></select> 颗</label><label>观察 <select id="horizon"><option>8</option><option selected>12</option><option>16</option></select> 秒</label><label>分组 <select id="segment"><option>全部</option><option value="刚好4">刚好 4 颗</option><option value="有余量">至少 5 颗</option><option>红方重生中</option><option>红方存活</option></select></label></div></div>
@@ -1024,7 +1095,7 @@ function refresh(){
  if($('rec').open&&(!begun||paused||s.over||s.t>lastDraw+.3||s.t<lastDraw)){sheet();lastDraw=s.t}
 }
 function key(k,on){
- if(movie||$('lab').open||$('statsBox').open||$('review').open)return;
+ if($('duelView').open||movie||$('lab').open||$('statsBox').open||$('review').open)return;
  if(challenge&&challenge.kind!==4&&!['r','p','escape'].includes(k))return;
  if(challenge&&challenge.done){if(k==='r'&&on)pickRaid();return}
  if(!challenge&&on&&s.zone&&!begun&&['w','s','a','d','arrowleft','arrowright','arrowup','arrowdown',' ','j','t','c','g'].includes(k))manual();
@@ -1045,7 +1116,7 @@ function key(k,on){
 }
 function frame(t){
  const elapsed=Math.min(.1,(t-(prev||t))/1000);prev=t;
- if(!paused&&!ask&&!s.over&&!buying&&!movie&&!challenge?.done&&!$('statsBox').open&&!$('lab').open&&!$('review').open){
+ if(!$('duelView').open&&!paused&&!ask&&!s.over&&!buying&&!movie&&!challenge?.done&&!$('statsBox').open&&!$('lab').open&&!$('review').open){
   stamp+=elapsed;
   if(begun){
    acc+=elapsed*(challenge&&challenge.kind!==4?challenge.speed:keys.t?6:1);
@@ -1072,7 +1143,7 @@ $('csv').onclick=()=>{
  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+rows.map(v=>v.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='mid-runs.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 };
 document.addEventListener('keydown',e=>{
- if($('review').open||$('lab').open||$('statsBox').open||e.target.tagName==='SELECT'||e.ctrlKey||e.altKey||e.metaKey)return;
+ if($('duelView').open||$('review').open||$('lab').open||$('statsBox').open||e.target.tagName==='SELECT'||e.ctrlKey||e.altKey||e.metaKey)return;
  let k=e.key.toLowerCase();if(k===' '||k.startsWith('arrow'))e.preventDefault();
  if(!e.repeat)key(k,true)
 });
@@ -1270,7 +1341,7 @@ function leaveRaid(){
 }
 function enterRaid(src,retry=false){
  stopMovie();release();buying=paused=begun=ask=pearl=false;acc=prev=0;
- if(!retry)historyRows=[];
+ if(!retry){historyRows=[];$('past').replaceChildren();$('moreWays').hidden=true;$('tactics').setAttribute('aria-expanded','false');text('tactics','更多操作 ＋')}
  s=structuredClone(src);
  challenge={src,kind:0,done:false,speed:1};
  for(let id of ['mission','shop','info','veil','during','trialTab','touch','help','rec','buy','study'])$(id).hidden=true;
@@ -1303,8 +1374,8 @@ function launchRaid(kind,policy){
 }
 function raidHint(){
  let c=challenge;
- if(!c.kind&&s.men[1].dead)return '红方将在 '+s.men[1].dead.toFixed(1)+' 秒后在红岛重生。你有余钱，但现在是抢攻的好时机吗？';
- if(!c.kind)return historyRows.length?'换个选择，复用刚才的库存、血量和敌人位置。':'你是蓝方。看清红方位置，争取 12 秒内拆掉红床、保住蓝床。自己投只需控制方向与松手时机。';
+ if(!c.kind&&s.men[1].dead)return '红方将在 '+s.men[1].dead.toFixed(1)+' 秒后在红岛重生。这时投珠能躲开拦截吗？';
+ if(!c.kind)return historyRows.length?'换个选择，复用刚才的库存、血量和敌人位置。':'你是蓝方，目标是 12 秒内拆掉红床并保住蓝床。选“同局对照”看两条路线，或自己瞄准投珠。';
  if(c.done)return '对照已记录。重选可从同一时刻再试，点“换对手”进入另一局。';
  if(c.kind===4&&!begun)return '按 B 买珍珠或直接移动，商店内计时暂停。近战 J，靠近红床按住 G。';
  if(s.orb)return '珍珠飞行中，掷空会消耗珍珠并留在原地。';
@@ -1319,7 +1390,7 @@ function raidHUD(){
  text('tag','拆床练习');text('reset','换对手 R');
  $('pause').disabled=!c.kind||c.done||buying;
  $('cases').disabled=!!c.kind&&!c.done;
- if(!c.kind)return;
+ if(!c.kind){text('timer','限时 12 秒');return;}
  const t=c.turn,sec=(s.tick-t.start)/60;
  text('speed','速度 ×'+c.speed);
  text('timer','+'+sec.toFixed(1)+'s');
@@ -1388,5 +1459,106 @@ $('saveUp').onclick=()=>launchRaid(challenge.src.men[0].chest>challenge.src.pric
 $('watchRespawn').onclick=()=>launchRaid(challenge.src.men[1].dead?1:3,'看重生');
 $('cases').onchange=()=>{let v=+$('cases').value;if(v)enterRaid(Raid.source(v));else pickRaid()};
 enterRaid(Raid.source(1800010));requestAnimationFrame(frame);
+
+;
+const GuardGroups={"all":{"n":1813,"rows":[[208,1065,193,347],[233,790,319,471],[191,1070,168,384],[272,805,368,368]]},"dead":{"n":446,"rows":[[86,257,60,43],[47,242,11,146],[69,262,35,80],[86,257,60,43]]},"live":{"n":1367,"rows":[[122,808,133,304],[186,548,308,325],[122,808,133,304],[186,548,308,325]]}};
+
+;
+// The replay works on two copies. Neither the ongoing round nor its CSV log is changed.
+(()=>{
+ const dlg=$('duelView'),slider=$('duelSeek'),red=$('redState');
+ const art=[scene($('bridgeFilm')),scene($('pearlFilm'))];
+ let origin,paths,position=0,raf=0,playing=false,last=0,ticks=0;
+ const time=n=>(n/60).toFixed(2);
+ const ceiling=720;
+ function stop(){
+  cancelAnimationFrame(raf);playing=false;
+  text('duelStop',position>=ceiling?'重播':'继续');
+ }
+ function sync(n){
+  if(!paths||n<position)paths=[Raid.init(origin,false),Raid.init(origin,true,2)];
+  for(let t of paths)while(!t.s.over&&t.s.tick-t.start<n)Raid.advance(t);
+  position=n;slider.value=String(n);text('duelTime',time(n)+' / 12 秒');
+  for(let k=0;k<2;k++){
+   const t=paths[k],s=t.s,enemy=s.men[1],name=k?'pearl':'bridge';
+   art[k](s,n/60);
+   text(name+'Event',s.over?'对局结束':n===ceiling?(k?(s.landing||'未投出'):'保留绿宝石'):enemy.dead?'红方 '+enemy.dead.toFixed(1)+' 秒后重生':(k?(s.landing|| (s.orb?'飞行中':'蓄力中')):'步行攻防'));
+   text(name+'Log','红床'+(t.red===null?'仍在':' '+time(t.red)+' 秒被拆')+'　蓝床'+(t.blue===null?'仍在':' '+time(t.blue)+' 秒被拆'));
+  }
+  let [a,b]=paths;
+  const describe=t=>t.red===null?(t.blue===null?'双方床都在':'只丢蓝床'):(t.blue===null?'拆红床并保住蓝床':'双方换床');
+  const result='走桥时'+describe(a)+'，投珠后'+describe(b)+'。';
+  let tip;
+  if(n===ceiling){
+   if(b.red&&b.blue&&!a.blue&&!a.red)tip=result+'如果更愿双方都保床，这局就省下珍珠。';
+   else if(b.red&&!b.blue&&(!a.red||a.blue))tip=result+'投珠在本局争取到了进攻机会。';
+   else if(a.red&&!a.blue&&(!b.red||b.blue))tip=result+(origin.men[1].dead?'红方在家重生，这局走桥更划算。':'这局走桥更划算。');
+   else if(describe(a)===describe(b))tip='两路结果相同，'+describe(a)+'。走桥省了 '+origin.price+' 颗绿宝石。';
+   else tip=result+'比较两边的床况，再考虑这笔花费。';
+  }else if(b.red&&b.blue)tip='投珠这边已经换床。再看看走桥的结果。';
+  else if(b.red)tip='投珠已经拆掉红床。剩下的时间里，蓝床守得住吗？';
+  else if(a.red)tip='走桥已经拆掉红床。留意红方何时回防。';
+  else if(origin.men[1].dead && n/60<origin.men[1].dead)tip='红方将在第 '+time(Math.ceil(origin.men[1].dead*60-1e-6))+' 秒复活。留意它与蓝方相遇的位置。';
+  else tip='你是蓝方。用同一个起点比较两路进攻，留意红方会不会趁你离开时拆床。';
+  text('duelStory',tip);
+  if(n>=ceiling)stop()
+ }
+ function frame(now){
+  if(!playing||!dlg.open)return;
+  ticks+=Math.min(120,now-(last||now))*.12;last=now;
+  let step=Math.floor(ticks);ticks-=step;
+  if(step)sync(Math.min(ceiling,position+step));
+  if(playing)raf=requestAnimationFrame(frame);
+ }
+ function play(){
+  if(playing)return;
+  if(position>=ceiling)sync(0);
+  last=0;ticks=0;playing=true;text('duelStop','暂停');
+  raf=requestAnimationFrame(frame);
+ }
+ function choose(src){
+  stop();origin=src;paths=null;
+  const enemy=src.men[1];
+  text('duelLine','蓝方存箱 '+src.men[0].chest+' 颗，珍珠售价 '+src.price+' 颗。'+(enemy.dead?'红方等待重生。':'红方在场。')+' 回放 ×2　局面 '+src.ai.seed);
+  text('buyLabel','投珠抢攻 · 花 '+src.price+' 颗');
+  red.value=enemy.dead?'dead':'live';showState();
+  sync(0);play();
+ }
+ function showState(){
+  const data=GuardGroups[red.value];
+  text('subCount',data.n.toLocaleString('en-US')+' 个局面，四种策略分别重放');
+  $('choiceTable').innerHTML=data.rows.map(([a,b,c,d],i)=>'<tr>'+[alt[i],a,b,c,d,Raid.pct((a+b)/data.n)].map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('');
+  const [a,b]=data.rows;
+  const delta=b[0]-a[0],only=b[3]-a[3],extra=b[2]-a[2];
+  const change=q=>(q>0?'多 ':'少 ')+Math.abs(q);
+  text('duelLearn',red.value==='all'?'对手等重生时改走桥，比每局投珠多 39 局拆床保家，少 54 局丢床。若只看保床率，全程走桥更高。':
+   red.value==='dead'?'红方在等重生。改走桥比投珠'+change(-delta)+' 局拆床保家，'+change(-only)+' 局只有自己丢床。':
+   '红方仍在场。投珠比走桥'+change(delta)+' 局拆床保家，也'+change(extra)+' 局换床。为了这些进攻机会，你愿意冒险吗？');
+ }
+ red.onchange=showState;
+ $('tactics').onclick=()=>{
+  const v=$('moreWays').hidden;$('moreWays').hidden=!v;
+  $('tactics').setAttribute('aria-expanded',String(v));text('tactics',v?'收起操作 −':'更多操作 ＋');
+ };
+ $('bothPlay').onclick=()=>{
+  if(!challenge||begun)return;
+  $('duelStudy').open=false;
+  $('duelCase').value='0';const src=challenge.src;
+  const opt=$('duelCase').querySelector('option');
+  opt.textContent='当前局面';for(const o of $('duelCase').options){
+   if(!+o.value)continue;
+   o.hidden=+o.value===src.ai.seed&&src.price===4&&src.bank===0&&JSON.stringify(src)===JSON.stringify(Raid.source(src.ai.seed));
+   if(o.hidden)opt.textContent=o.textContent;
+  }
+  dlg.showModal();dlg.scrollTop=0;choose(src);
+ };
+ $('duelCase').onchange=()=>{const seed=+$('duelCase').value;choose(seed?Raid.source(seed):challenge.src)};
+ $('duelStop').onclick=()=>playing?stop():play();
+ $('duelEnd').onclick=()=>{stop();sync(ceiling)};
+ $('duelClose').onclick=()=>dlg.close();
+ slider.oninput=()=>{stop();sync(+slider.value);stop()};
+ dlg.onclose=()=>{stop();paths=origin=null;prev=0};
+})();
+
 </script>
 </html>
