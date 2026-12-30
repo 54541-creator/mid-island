@@ -11,6 +11,9 @@ header{margin-bottom:9px}h1{font-size:18px;letter-spacing:1px;margin:0}small,foo
 button,summary{border:none;background:none;font:inherit;color:#cccace;cursor:pointer;padding:0}
 button:hover,summary:hover{color:white;text-decoration:underline}button:focus-visible{outline:1px solid #eee}
 #stage{position:relative;isolation:isolate}canvas{width:100%;display:block;image-rendering:pixelated;cursor:crosshair;touch-action:none}
+#coach{position:absolute;top:3%;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;padding:4px 9px;background:#1b1c24ed;color:#fff5d9;box-shadow:0 2px #13141bc2;white-space:nowrap;pointer-events:none;user-select:none;font-size:14px}
+#coach kbd{background:#f8d888;color:#25202a;font:bold 1em/1.4 Consolas,"Microsoft YaHei",monospace;min-width:1.6em;text-align:center;padding:0 5px;border-bottom:2px solid #c09452}
+@media(max-width:600px){#coach{font-size:12px;gap:6px;padding:3px 6px}}
 #veil{position:absolute;inset:0;text-align:center;display:grid;place-content:center;background:#181822ad;color:#fff3c7;cursor:pointer}
 #veil[hidden],#touch[hidden]{display:none}#veil strong{font-size:22px}
 #veil span{color:#fff}
@@ -33,6 +36,7 @@ p{margin:6px 0}#touch{display:none;user-select:none;-webkit-user-select:none;tou
 #goods button:hover{border-color:#ffe197;text-decoration:none}#goods button:disabled{background:#2e2e38;color:#a4a3ae;cursor:default;border-color:#41414b}
 #goods i{font-style:normal;color:#f6d491;float:right}#goods small{display:block;font-size:12px}
 #shopmsg{font-size:13px;color:#ffd786}
+#againCoach{color:#ffda91;text-decoration:underline}
 #buy{background:#f1d38b;color:#242630;padding:1px 9px;font-weight:bold}
 #beds{color:#8cc5ed}#red{color:#f59c86}#gear{color:#ede1cc}
 #touch div:last-child{grid-template-columns:repeat(4,1fr)}
@@ -180,6 +184,7 @@ p{margin:6px 0}#touch{display:none;user-select:none;-webkit-user-select:none;tou
 <div id="demoBar" hidden><span id="result" aria-live="polite"></span><button hidden id="resumeRaid">接着拆床 →</button><button id="againPrice">重选路线</button><button id="nextPrice">换个局面</button></div>
 </div>
 <div id="stage"><canvas width="512" height="256" id="view" aria-label="蓝方在左，搭桥去中岛，拆除红床并击败红方"></canvas>
+<div id="coach" role="status" aria-atomic="true" hidden><kbd id="coachKey"></kbd><span id="coachAction"></span></div>
 <div id="veil" hidden><strong id="title"></strong><span id="sub"></span></div>
 <div id="shop" hidden><section><div class="row"><b>蓝岛商店</b><button id="exit">关闭 B / Esc</button></div><div id="balance"></div><div id="goods"></div><div id="shopmsg"></div></section></div></div>
 <div class="bar"><button id="buy">商店 B</button><span id="ammo"></span><span id="bag"></span><span id="gear"></span><span id="foe"></span><span id="priceTag"></span><span id="clock"></span></div>
@@ -193,7 +198,8 @@ p{margin:6px 0}#touch{display:none;user-select:none;-webkit-user-select:none;tou
 <button id="csv">下载 CSV</button></details>
 <button id="retry">同种子重试</button><small id="seed"></small><button id="study">中岛路线对照</button><a href="https://54541-creator.github.io/mid-island/report.pdf" target="_blank" rel="noopener">分析报告</a><button id="rule">练习说明</button></footer>
 <div id="info" hidden>
-<p>你控制蓝方。双方移速相同，正常走每秒 57 像素，搭桥和潜行每秒 29 像素。红方有抢点、追击、封桥、游射四种倾向，遇到近战、残血或资源变化时会改变行动。游射型开局会先攒金买弓和箭。按 R 换对手，点“同种子重试”可复用这局的随机数。相同操作才能重现相同对局。按 B 买羊毛，按 1 购买后按 B 关店。沿小路按住 C 和 D 边走边铺，每段桥有 8 个空格。两端都能接着铺。上桥后走出边缘会跌落。搭桥与潜行能防失足，挡不住击退。</p>
+<p><button id="againCoach">重新显示新手提示</button></p>
+<p>你控制蓝方。双方移速相同，正常走每秒 57 像素，搭桥和潜行每秒 29 像素。红方有抢点、追击、封桥、游射四种倾向，遇到近战、残血或资源变化时会改变行动。游射型开局会先攒金买弓和箭。按 R 换对手，点“同种子重试”可复用这局的随机数。相同操作才能重现相同对局。按 B 开店，按 1 买羊毛，再按 B 关店。沿小路按住 C 和 D 边走边铺，每段桥有 8 个空格。两端都能接着铺。上桥后走出边缘会跌落。搭桥与潜行能防失足，挡不住击退。</p>
 <p>“拆床练习”从回家存箱后开始。点击“同局对照”可同步看两条路线。点“更多操作”可单独演示、选择投掷偏差或全程手动。先选自己投或走桥，观察 12 秒内的双方床况。有余再买按买后至少留 1 颗判断。看重生会在红方等待重生时走桥，否则投掷。两者固定用中等偏差。自己投只操作投掷，落地后由同一脚本负责战斗。“全程手动”可通过商店买珍珠，自行移动并拆床。“中岛抢点”进入预设中局。点选路线观看脚本演示，或点击“手动操作”自己走位。定价实验可以切换珍珠售价和箱内存量，完整开局统一为 4 颗。桥已铺好，你带着 2 颗绿宝石，红方随机从东桥、东侧、南北两翼或西口出发。按 R 换局面。想复盘固定样本，可在“中岛路线对照”里选择局面并从起点接手。练习第一趟记录包含初始携带的 2 颗，存箱后可以继续拆床。</p>
 <p>靠近自己的床按 G，花 4 块羊毛加一层防护。到红床旁按住 G，先拆羊毛再拆床，受击或离开会打断。没床仍可战斗，再次阵亡才会出局。床还在时阵亡，5 秒后可重生。</p>
 <p>各岛每秒产 1 铁、每 2 秒产 1 金。回家自动收取，B 买装备时单机暂停。随身资源和普通装备会随阵亡丢失，剪刀与箱内绿宝石保留。敌方击落你时会拿走随身铁、金和绿宝石。</p>
@@ -998,6 +1004,63 @@ let buying=false,pearl=false,lastDraw=-1,s=Mid.encounter(Prices.example),keys={}
 const fmt=t=>[Math.floor(t/60),Math.floor(t%60)].map(v=>('0'+v).slice(-2)).join(':');
 function text(id,v){if($(id).textContent!==v)$(id).textContent=v}
 let charge=null,challenge=null;
+// These flags belong to this browser, never to the replayed state.
+const helpKey='mid-island.help.v1', touchUI=window.matchMedia?.('(pointer:coarse)')||{matches:false};
+const learned=new Set();
+try {
+ for(const skill of (localStorage.getItem(helpKey)||'').split(','))if(skill)learned.add(skill)
+} catch {} // Storage can be unavailable in a private window or on file://.
+function learnedAction(skill){
+ if(learned.has(skill))return;
+ learned.add(skill);
+ try{localStorage.setItem(helpKey,[...learned].join(','))}catch{}
+}
+$('againCoach').onclick=()=>{
+ learned.clear();
+ try{localStorage.removeItem(helpKey)}catch{}
+ text('againCoach','已重置，手动操作时生效');
+ refresh()
+};
+function shopTip(){
+ const a=s.men[0];
+ if(!learned.has('shop')){
+  const pick=!a.wool&&s.tiles.slice(0,8).includes(-1)?0:7;
+  if(!Mid.costError(a,pick,s)){
+   const name=pick?'珍珠':'羊毛';
+   return touchUI.matches?'点「'+name+'」购买，点关闭返回':'按 '+(pick+1)+' 买'+name+'，B 返回'
+  }
+ }
+ return touchUI.matches?'点物品购买，逛店时暂停。':'数字键或点物品购买，逛店时暂停。'
+}
+function showCoach(a){
+ const bar=$('coach'),touch=touchUI.matches;
+ function prompt(key,action){
+  text('coachKey',key);text('coachAction',action);
+  if(bar.hidden)bar.hidden=false
+ }
+ if(!movie&&$('info').hidden&&(!challenge||challenge.kind===4&&!challenge.done)&&
+    !buying&&!paused&&!ask&&!s.over&&!a.dead&&!pearl&&!s.orb){
+  const bed=s.bases[1];
+  if(!learned.has('bed')&&bed.bed&&Mid.dist(a,bed)<=22){
+   return prompt(touch?'护拆':'G',bed.cover?'按住拆羊毛和床':'按住拆床')
+  }
+  if(!learned.has('bridge')&&a.wool&&a.y>=Mid.bridges[0].y&&a.y<Mid.bridges[0].y+Mid.bridges[0].h){
+   for(let i=0;i<s.tiles.length;i++){
+    if(s.tiles[i]!==-1)continue;
+    const bridge=Mid.bridges[Math.floor(i/8)];
+    const dx=bridge.x+(i%8+.5)*bridge.w/8-a.x;
+    if(Math.abs(dx)<=48){
+     const dir=dx>0?'→':'←';
+     return prompt(touch?'搭桥 + '+dir:dx>0?'C + D':'C + A',touch?'一起按住':'按住搭桥')
+    }
+   }
+  }
+  if(!learned.has('shop')&&Mid.home(a)){
+   return prompt(touch?'商店':'B',touch?'点下方按钮':'打开商店')
+  }
+ }
+ if(!bar.hidden)bar.hidden=true
+}
 function release(){keys={};pointer=null;charge=null;s.marker=null}
 let repeat=false;
 function restart(same=false,mode=!!s.zone,seed=same?s.ai.seed:Math.floor(Math.random()*4294967296)){
@@ -1030,12 +1093,12 @@ function shop(open){
  if(open&&!Mid.home(s.men[0])){s.msg='先回蓝岛再打开商店';s.mt=2;return}
  buying=open;release();pearl=false;
  $('shop').hidden=!open;
- if(open){fillShop();text('shopmsg','按数字键或点物品购买。逛店时对局暂停。')}
+ if(open){fillShop();text('shopmsg',shopTip())}
  refresh()
 }
 function purchase(k){
  let a=s.men[0];
- if(Mid.buy(s,a,k)){text('shopmsg',s.msg+'。按 B 继续对局。');begun=true}
+ if(Mid.buy(s,a,k)){learnedAction('shop');text('shopmsg',s.msg+(touchUI.matches?'。点关闭返回。':'。按 B 继续对局。'));begun=true}
  else text('shopmsg',Mid.costError(a,k,s));
  fillShop();refresh()
 }
@@ -1055,19 +1118,19 @@ function hint(a,b){
  if(a.dead)return '重生倒计时 '+Math.ceil(a.dead)+' 秒　'+s.msg;
  if(pearl)return '向目标方向按住鼠标或触屏，十字到达落点时松开。投空也会消耗珍珠。';
  if(challenge)return raidHint();
- if(a.cut)return (a.cutBed?'拆床':'拆羊毛')+' '+Math.floor(a.cut*100)+'%　继续按住 G';
+ if(a.cut)return (a.cutBed?'拆床':'拆羊毛')+' '+Math.floor(a.cut*100)+'%';
  if(!begun&&s.zone&&!$('decision').hidden)return '点选路线看本趟结果，或直接用 WASD 移动。你是蓝方，仓库在左岛。';
  if(!begun&&s.zone)return '已带 2 颗。用 W / S 对准左桥，按 A 回家，按 E 存箱。也可以再抢一处，按 J 近战。';
- if(!begun)return '你是蓝方。按 B 买羊毛，按住 C + D 向右搭桥。拆掉红床，再击败对手。';
+ if(!begun)return '你是蓝方。先买羊毛，向右搭桥。拆掉红床，再击败对手。';
  if(s.mt>0)return s.msg;
  if(b.cut)return '红方正在拆你的'+(b.cutBed?'床':'羊毛')+'！靠近按 J 打断。';
  if(!s.bases[1].bed)return '红床已拆，击败红方即可获胜。';
- if(Mid.dist(a,s.bases[1])<23)return '按住 G 拆红床，受击会打断。';
+ if(Mid.dist(a,s.bases[1])<=22)return '拆床时受击或攻击都会中断进度。';
  if(Mid.home(a)){
-  if(!a.wool&&s.tiles.slice(0,8).includes(-1))return '按 B 买一组羊毛，铺到中岛需要 8 块。';
+  if(!a.wool&&s.tiles.slice(0,8).includes(-1))return '在商店买羊毛，铺到中岛需要 8 块。';
   if(a.bag)return '按 E 存入绿宝石，或在商店用 '+(s.price||4)+' 颗换珍珠。';
-  if(!s.bases[0].cover&&s.bases[0].bed&&a.wool>=4)return '靠近蓝床按 G 花 4 块羊毛护床，按住 C + D 搭桥。';
-  return '在蓝岛自动收取铁和金。按 B 打开商店。'
+  if(!s.bases[0].cover&&s.bases[0].bed&&a.wool>=4)return '靠近蓝床可用 4 块羊毛护床。';
+  return '在蓝岛自动收取铁和金。'
  }
  if(b.dead)return '红方还有 '+Math.ceil(b.dead)+' 秒重生。';
  return !s.bases[0].bed?'蓝床已破，阵亡将出局。':'过桥用 Shift 防失足，断桥处按住 C 加方向键继续铺。'
@@ -1075,6 +1138,7 @@ function hint(a,b){
 function refresh(){
  const [a,b]=s.men;
  if(a.dead)pearl=false;
+ showCoach(a);
  if(challenge){text('tag','拆床练习');text('priceTag','');text('mode','完整开局')}
  if(!challenge&&s.zone&&$('mission').hidden&&!movie)text('priceTag','珍珠 '+s.price+' 颗');else text('priceTag','');
  const bed=i=>s.bases[i].bed?(s.bases[i].cover?'有护层':'完好'):'破';
@@ -1124,7 +1188,12 @@ function frame(t){
     acc-=Mid.dt;
     if(charge){charge.n++;s.marker=Raid.target(s.men[0],charge.angle,charge.n)}
     const control={x:+!!(keys.d||keys.arrowright)-!!(keys.a||keys.arrowleft),y:+!!(keys.s||keys.arrowdown)-!!(keys.w||keys.arrowup),build:keys.c,bed:keys.g,sneak:keys.shift,melee:keys.j,fire:pointer||keys[' '],target:pointer};
+    const playing=!challenge||challenge.kind===4;
+    const laying=playing&&control.build&&!learned.has('bridge')&&s.men[0].lay===0;
+    const cutting=playing&&control.bed&&s.bases[1].bed;
     if(challenge)tickRaid(control);else Mid.step(s,control);
+    if(laying&&s.men[0].lay>0)learnedAction('bridge');
+    if(cutting&&!s.bases[1].bed)learnedAction('bed');
     if(s.men[0].dead){charge=null;s.marker=null;pearl=false}
    }
   }
@@ -1135,7 +1204,7 @@ function frame(t){
 $('buy').onclick=()=>shop(!buying);$('exit').onclick=()=>shop(false);
 $('retry').onclick=()=>{if(buying)shop(false);reset(true)};
 $('pause').onclick=pause;$('reset').onclick=()=>{if(buying)shop(false);reset()};
-$('rule').onclick=()=>{if(buying)shop(false);let open=$('info').hidden;if(open&&!paused&&!ask&&!s.over)pause();$('info').hidden=!open;if(open)$('info').scrollIntoView({block:'nearest'})};
+$('rule').onclick=()=>{if(buying)shop(false);let open=$('info').hidden;if(open)text('againCoach','重新显示新手提示');if(open&&!paused&&!ask&&!s.over)pause();$('info').hidden=!open;refresh();if(open)$('info').scrollIntoView({block:'nearest'})};
 $('veil').onclick=()=>{if(ask){ask=false;refresh()}else if(s.over)restart();else pause()};
 $('rec').ontoggle=()=>{if($('rec').open){if(begun&&!paused&&!s.over&&!ask&&!buying)pause();sheet()}};
 $('csv').onclick=()=>{
@@ -1284,7 +1353,7 @@ for(let id of ['price','bank'])$(id).onchange=()=>{restart(true,true);$(id).blur
 function watch(id,fixed=false){
  if(movie||!s.zone)return;
  if(paused||ask||buying){paused=ask=buying=false;$('shop').hidden=true;$('veil').hidden=true}
- release();$('info').hidden=true;$('rec').open=false;
+ release();$('coach').hidden=true;$('info').hidden=true;$('rec').open=false;
  let f=$('duel').checked,r=id===-1?Study.testPrice(s,fixed,f,true):Study.run(s,id,true,0,f,true,0,true);
  let label=r.route||['即返','北点','','南点'][id];
  $('resumeRaid').hidden=true;$('decision').hidden=true;$('demoBar').hidden=false;$('nextPrice').hidden=true;
@@ -1369,7 +1438,7 @@ function launchRaid(kind,policy){
  begun=kind===1||kind===3;pearl=kind===2;
  $('act').hidden=true;$('during').hidden=false;
  $('speed').hidden=kind===4||kind===2;$('buy').hidden=$('touch').hidden=$('help').hidden=kind!==4;
- text('question',policy?policy+' · '+(kind===3?'买珍珠抢攻（中等偏差）':'留资源走桥'):kind===2?'手投珍珠，落地后自动进攻':kind===1?'走桥进攻，保留库存':kind===3?'自动投珠 · '+Raid.names[k]+'偏差':'手动进攻 · B 买珍珠，Q 瞄准，G 拆床');
+ text('question',policy?policy+' · '+(kind===3?'买珍珠抢攻（中等偏差）':'留资源走桥'):kind===2?'手投珍珠，落地后自动进攻':kind===1?'走桥进攻，保留库存':kind===3?'自动投珠 · '+Raid.names[k]+'偏差':'手动进攻 · 限时 12 秒');
  paint(s,stamp);refresh()
 }
 function raidHint(){
@@ -1377,12 +1446,12 @@ function raidHint(){
  if(!c.kind&&s.men[1].dead)return '红方将在 '+s.men[1].dead.toFixed(1)+' 秒后在红岛重生。这时投珠能躲开拦截吗？';
  if(!c.kind)return historyRows.length?'换个选择，复用刚才的库存、血量和敌人位置。':'你是蓝方，目标是 12 秒内拆掉红床并保住蓝床。选“同局对照”看两条路线，或自己瞄准投珠。';
  if(c.done)return '对照已记录。重选可从同一时刻再试，点“换对手”进入另一局。';
- if(c.kind===4&&!begun)return '按 B 买珍珠或直接移动，商店内计时暂停。近战 J，靠近红床按住 G。';
+ if(c.kind===4&&!begun)return '可以先买珍珠，也可以直接走桥。购物时暂停计时。';
  if(s.orb)return '珍珠飞行中，掷空会消耗珍珠并留在原地。';
  if(s.mt>0)return s.msg;
  if(s.men[1].cut)return '红方正在拆你的床！';
  if(!s.bases[1].bed)return '红床已破。回防蓝床，观察到 12 秒结束。';
- if(c.kind===4)return '按住 G 拆护层和床。按 J 近战。按 Q 后蓄力放开投珠。';
+ if(c.kind===4)return s.men[0].pearl?(touchUI.matches?'点「珍珠」后，按住画面瞄准。':'按 Q 后，按住鼠标瞄准。'):'拆床时受击或攻击都会中断进度。';
  return '观察红方是否回防。落空会改走陆路，所有路线使用相同近战判定。'
 }
 function raidHUD(){
