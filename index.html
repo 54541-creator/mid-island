@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>中岛练习 · 走桥还是投珠</title>
+<title>中岛练习 · 资源争夺与攻防取舍</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#191a20;color:#dedfdb;font:15px/1.65 Consolas,"Microsoft YaHei",monospace}
 main{width:min(1024px,96vw,calc((100vh - 365px)*2));min-width:min(96vw,640px);margin:clamp(10px,2vh,48px) auto 32px}
@@ -164,9 +164,63 @@ p{margin:6px 0}#touch{display:none;user-select:none;-webkit-user-select:none;tou
  #session th,#session td{padding-right:5px}
 }
 @media(max-height:550px) and (orientation:landscape){#duelView .pairGrid{grid-template-columns:1fr 1fr}#duelView .pairGrid canvas{max-width:min(100%,86dvh)}}
+/* Keep the three modes in the same place, including during a replay. */
+header{margin-bottom:8px}
+header .row{gap:12px;font-size:14px}
+nav{display:flex;align-items:stretch;margin:0 0 9px;border-bottom:1px solid #4b4d58;gap:22px}
+nav button,nav #mode{font:inherit;line-height:1.6;font-weight:bold;background:none;color:#bfc0c7;padding:4px 0 6px;letter-spacing:.3px;border-bottom:3px solid transparent;margin-bottom:-1px}
+nav button[data-on="yes"],nav #mode[data-on="yes"]{color:#a3e5d2;border-color:#a3e5d2}
+nav #trialTab:not([data-on=yes]){color:#bfc0c7}
+nav a{margin-left:auto;align-self:center;color:#cbc9c5;text-decoration:none;font-size:14px}
+nav button:hover,nav #mode:hover,nav a:hover{color:white;text-decoration:none}
+#topics{gap:17px;border-top:2px solid #759b95;background:#252730;display:flex;align-items:center;flex-wrap:wrap;padding:7px 14px 0}
+#topics button{color:#bfbfc6}
+#topics button[data-on=yes]{color:#ffdf96;font-weight:bold;border-bottom:1px solid currentColor}
+#topics a{margin-left:auto;color:#b4d8c7;font-size:13px}
+#mission{border:0;padding-top:7px}
+#spotPick{gap:9px;display:flex;align-items:center;flex-wrap:wrap}
+#spotPick span{color:#d6dadc;font-size:14px}
+#spotPick select{margin-left:5px}
+#spotActions{display:flex;gap:7px;flex-wrap:wrap}
+#spotActions #byZone{color:#9ee4cf}
+#groups{font-size:14px;color:#dfdfdd;border-top:1px solid #444853;padding:9px 0}
+#groups b{color:#ffdd99}
+#groups strong,#groups a{color:#a5e5d1}
+#groups table{font-variant-numeric:tabular-nums}
+#groups th,#groups td{text-align:right;padding:3px 10px}
+#groups th:first-child,#groups td:first-child{text-align:left}
+#groups td button{color:#adddcc;text-decoration:underline;text-underline-offset:3px}
+#groups tr.selected{background:#2b383a;color:#e3f6ee}
+#groups .row{margin-bottom:5px}
+#groups p{margin:7px 0 2px}
+#groups small{display:block;font-size:13px}
+#groups details{margin:5px 0}
+#groups summary{color:#a5e5d1}
+#advanced{margin:6px 0 0;font-size:13px;color:#b4b7c0}
+#advanced summary{color:#b4b7c0}
+#advanced button{margin-right:12px}
+#advanced p{margin:4px 0 0}
+#spotCSV{color:#bcd1e3}
+#spotPick #sample{margin-left:auto}
+#raidBox,#mission{margin-bottom:7px}
+main{width:min(1024px,96vw,calc((100vh - 384px)*2))}
+@media(max-width:760px){
+ nav{gap:14px}nav button,nav #mode{letter-spacing:0}
+ nav a{font-size:12px}header .row{gap:8px;font-size:12px}
+ #topics{padding:5px 8px 0;gap:10px}#topics a,#spotPick span,#groups,#groups small{font-size:12px}
+ #groups th,#groups td{padding:4px 3px}
+ #spotActions{gap:4px}#spotPick{gap:4px}#spotPick #sample{margin:0}
+ #spotActions button{padding:4px 6px}#groups .row{gap:6px}
+ #groups table{font-size:12px}#groups td button{padding:2px}
+}
+@media(max-width:430px){nav{gap:0;justify-content:space-between}nav a{margin-left:0}#groups td,#groups th{padding:4px 2px}}
+@media(max-width:360px){nav a{font-size:11px}nav button,nav #mode{font-size:11px}}
+
+
 </style>
 <main>
-<header><h1>中岛练习 <small> / <span id="tag">完整对局</span></small></h1><div class="row"><span id="beds"></span><span id="red"></span><span id="timer"></span><button id="trialTab">拆床练习</button><button id="harvestTab">中岛抢点</button><button id="mode">中岛开练</button><button id="pause">暂停 P</button><button id="reset">换对手 R</button></div></header>
+<header><h1>中岛练习 <small> / <span id="tag">完整对局</span></small></h1><div class="row"><span id="beds"></span><span id="red"></span><span id="timer"></span><button id="pause">暂停 P</button><button id="reset">换对手 R</button></div></header>
+<nav aria-label="练习模式"><button id="trialTab">拆床策略对照</button><button id="harvestTab">中岛资源与定价</button><button id="mode">自由对局</button><a href="https://54541-creator.github.io/mid-island/report.pdf" target="_blank" rel="noopener">报告 ↗</a></nav>
 <div id="raidBox" hidden>
 <div class="row"><b id="question">拆床练习</b><label class="minor">局面 <select id="cases"><option value="1800010">东侧对峙</option><option value="1800019">西口遇敌</option><option value="1800033">库存充足</option><option value="">随机局面</option></select></label><button id="dataOpen">拆床数据 ↗</button></div>
 <div id="act"><div class="acts">
@@ -175,12 +229,15 @@ p{margin:6px 0}#touch{display:none;user-select:none;-webkit-user-select:none;tou
 <div id="moreWays" class="acts" hidden><button id="demoThrow">投掷演示</button><label class="minor">演示偏差 <select id="scatter"><option value="0">准确</option><option value="1">轻微</option><option value="2" selected>中等</option><option value="3">较大</option></select></label><button id="saveUp">有余再买</button><button id="watchRespawn">看重生</button><button id="manualFight">全程手动</button></div></div>
 <div id="during" class="acts" hidden><span id="status" aria-live="polite"></span><button id="speed">速度 ×1</button><button id="againTry">重选</button></div>
 </div>
+<div id="topics" hidden><button id="priceTab">珍珠定价</button><button id="positionTab">对手位置与收益</button><a id="chapter" target="_blank" rel="noopener" href="https://54541-creator.github.io/mid-island/report.pdf#page=3">查看第 3 页 ↗</a></div>
 <div id="mission">
+<div id="spotPick" hidden><label>红方起点<select id="zoneChoice"><option>东桥</option><option>东侧</option><option>北翼</option><option>南翼</option><option>西口</option></select></label><span>携带 2 颗 · 南北各 1 颗 · 售价 4 颗</span><span id="sample"></span></div>
+<div id="priceTools">
 <div class="row"><b id="task">你带着 2 颗绿宝石，回家还是再抢一处？</b>
 <label>珍珠价格 <select id="price"><option>3</option><option selected>4</option><option>5</option></select></label>
 <label>箱内已有 <select id="bank"><option>0</option><option>1</option><option>2</option></select></label>
-<button id="priceOpen">定价实验</button></div>
-<div id="decision"><button data-go="0">直接回家</button><button data-go="1" id="north">去北点</button><button data-go="3" id="south">去南点</button><button id="suggest">按缺口走</button><button id="manual">手动操作</button><label><input type="checkbox" id="duel" checked>近战还击</label></div>
+<button id="priceOpen">定价实验 · 3,000 局</button></div></div>
+<div id="decision"><div id="spotActions" hidden><button data-go="0">直接回家</button><button id="oneOnly">只抢一处</button><button id="tryBoth">尝试两处</button><button id="byZone">按位置选路</button></div><div id="priceActions" style="display:contents"><button data-go="0">直接回家</button><button data-go="1" id="north">去北点</button><button data-go="3" id="south">去南点</button><button id="suggest">按缺口走</button><button id="manual">手动操作</button><label><input type="checkbox" id="duel" checked>近战还击</label></div></div>
 <div id="demoBar" hidden><span id="result" aria-live="polite"></span><button hidden id="resumeRaid">接着拆床 →</button><button id="againPrice">重选路线</button><button id="nextPrice">换个局面</button></div>
 </div>
 <div id="stage"><canvas width="512" height="256" id="view" aria-label="蓝方在左，搭桥去中岛，拆除红床并击败红方"></canvas>
@@ -189,6 +246,11 @@ p{margin:6px 0}#touch{display:none;user-select:none;-webkit-user-select:none;tou
 <div id="shop" hidden><section><div class="row"><b>蓝岛商店</b><button id="exit">关闭 B / Esc</button></div><div id="balance"></div><div id="goods"></div><div id="shopmsg"></div></section></div></div>
 <div class="bar"><button id="buy">商店 B</button><span id="ammo"></span><span id="bag"></span><span id="gear"></span><span id="foe"></span><span id="priceTag"></span><span id="clock"></span></div>
 <div id="msg" role="status"></div>
+<section id="groups" hidden>
+<div class="row"><b>每趟平均净收益 · 颗</b><button id="spotCSV">导出分组 CSV</button></div>
+<table><thead><tr><th>红方起点</th><th>局数</th><th>直接回家</th><th>只抢一处</th><th>尝试两处</th></tr></thead><tbody id="groupRows"></tbody></table>
+<p id="positionNote"></p><small>点击起点可切换示例。上方演示为该组第一个局面，表内为分组均值。净收益＝存回量−被夺量，含初始 2 颗，未扣买珠费用。</small>
+<details id="verifyMore"><summary>新样本检验 · 750 个局面</summary><p>只在红方从东桥出发时抢一处，其余直接回家。与全部直接回家相比，每趟净收益从 1.835 提高至 2.024 颗，平均用时从 1.72 秒增至 2.15 秒。两种走法当趟均未买到珍珠。</p><a target="_blank" rel="noopener" href="https://54541-creator.github.io/mid-island/report.pdf#page=5">报告第 5 页 · 分组与检验 ↗</a></details></section>
 <div id="session" hidden><table><thead><tr><th>同一起点</th><th>投掷结果</th><th>拆红床</th><th>丢蓝床</th><th>花费</th></tr></thead><tbody id="past"></tbody></table><button id="personal">保存本次试玩 CSV</button></div><div id="touch"><div><i></i><button data-k="w">↑</button><i></i><button data-k="a">←</button><button data-k="s">↓</button><button data-k="d">→</button><i></i><button data-k="shift">潜行</button></div><div><button data-k="c">搭桥</button><button data-k="g">护拆</button><button data-k="j">挥剑</button><button data-k=" ">弓箭</button><button data-k="h">苹果</button><button data-k="e">存箱</button><button data-k="q">珍珠</button><button data-k="t">快进</button></div></div>
 <div id="help"><kbd>WASD</kbd> 移动　<kbd>C + 方向</kbd> 铺桥　<kbd>Shift</kbd> 潜行　<kbd>G</kbd> 护床 / 按住拆敌床　<kbd>J</kbd> 近战　<kbd>左键 / 空格</kbd> 射箭<br>
 <kbd>B</kbd> 商店　<kbd>E</kbd> 存绿宝石　<kbd>H</kbd> 吃金苹果　<kbd>Q + 按住鼠标</kbd> 松开投珠　<kbd>T</kbd> 按住快进</div>
@@ -196,11 +258,12 @@ p{margin:6px 0}#touch{display:none;user-select:none;-webkit-user-select:none;tou
 <div id="sheet"><table><thead><tr><th>趟</th><th>离岛时距刷新</th><th>用时</th><th>拾取</th><th>截获</th><th>存回</th><th>命中 / 出箭</th><th>结果</th></tr></thead><tbody id="rows"></tbody></table></div>
 <p>从离开蓝岛至存箱、购买、空手折返或阵亡计一趟。每分钟带回量以整场练习时间计算，包括等候、重生和补给。</p>
 <button id="csv">下载 CSV</button></details>
-<button id="retry">同种子重试</button><small id="seed"></small><button id="study">中岛路线对照</button><a href="https://54541-creator.github.io/mid-island/report.pdf" target="_blank" rel="noopener">分析报告</a><button id="rule">练习说明</button></footer>
+<button id="retry">同种子重试</button><small id="seed"></small><button id="rule">练习说明</button></footer>
+<details id="advanced" hidden><summary>进阶实验</summary><p><button id="study">路线与距离阈值对照 ↗</button>比较六种存箱路线，不含买珠和拆床。</p></details>
 <div id="info" hidden>
 <p><button id="againCoach">重新显示新手提示</button></p>
 <p>你控制蓝方。双方移速相同，正常走每秒 57 像素，搭桥和潜行每秒 29 像素。红方有抢点、追击、封桥、游射四种倾向，遇到近战、残血或资源变化时会改变行动。游射型开局会先攒金买弓和箭。按 R 换对手，点“同种子重试”可复用这局的随机数。相同操作才能重现相同对局。按 B 开店，按 1 买羊毛，再按 B 关店。沿小路按住 C 和 D 边走边铺，每段桥有 8 个空格。两端都能接着铺。上桥后走出边缘会跌落。搭桥与潜行能防失足，挡不住击退。</p>
-<p>“拆床练习”从回家存箱后开始。点击“同局对照”可同步看两条路线。点“更多操作”可单独演示、选择投掷偏差或全程手动。先选自己投或走桥，观察 12 秒内的双方床况。有余再买按买后至少留 1 颗判断。看重生会在红方等待重生时走桥，否则投掷。两者固定用中等偏差。自己投只操作投掷，落地后由同一脚本负责战斗。“全程手动”可通过商店买珍珠，自行移动并拆床。“中岛抢点”进入预设中局。点选路线观看脚本演示，或点击“手动操作”自己走位。定价实验可以切换珍珠售价和箱内存量，完整开局统一为 4 颗。桥已铺好，你带着 2 颗绿宝石，红方随机从东桥、东侧、南北两翼或西口出发。按 R 换局面。想复盘固定样本，可在“中岛路线对照”里选择局面并从起点接手。练习第一趟记录包含初始携带的 2 颗，存箱后可以继续拆床。</p>
+<p>“拆床策略对照”从回家存箱后开始。点击“同局对照”可同步看两条路线。点“更多操作”可单独演示、选择投掷偏差或全程手动。先选自己投或走桥，观察 12 秒内的双方床况。有余再买按买后至少留 1 颗判断。看重生会在红方等待重生时走桥，否则投掷。两者固定用中等偏差。自己投只操作投掷，落地后由同一脚本负责战斗。“全程手动”可通过商店买珍珠，自行移动并拆床。“中岛资源与定价”可切换珍珠定价和对手位置实验。点选路线观看脚本演示，或点击“手动操作”自己走位。定价实验可以切换珍珠售价和箱内存量，自由对局统一为 4 颗。桥已铺好，你带着 2 颗绿宝石，红方随机从东桥、东侧、南北两翼或西口出发。按 R 换局面。想复盘固定样本，可在“进阶实验 → 路线与距离阈值对照”里选择局面并从起点接手。练习第一趟记录包含初始携带的 2 颗，存箱后可以继续拆床。</p>
 <p>靠近自己的床按 G，花 4 块羊毛加一层防护。到红床旁按住 G，先拆羊毛再拆床，受击或离开会打断。没床仍可战斗，再次阵亡才会出局。床还在时阵亡，5 秒后可重生。</p>
 <p>各岛每秒产 1 铁、每 2 秒产 1 金。回家自动收取，B 买装备时单机暂停。随身资源和普通装备会随阵亡丢失，剪刀与箱内绿宝石保留。敌方击落你时会拿走随身铁、金和绿宝石。</p>
 <p>走近中岛资源点自动拾取。回蓝岛按 E 存箱，商店买珍珠会用到箱内库存。普通弓另购箭，左键瞄准或按空格朝对手射箭。按 Q，向目标方向按住鼠标或触屏，等十字到达落点时松开。珍珠飞行需要时间，扔到空中也会消耗。再次按 Q 可取消瞄准。点画面或 P 继续。</p></div>
@@ -238,7 +301,7 @@ p{margin:6px 0}#touch{display:none;user-select:none;-webkit-user-select:none;tou
 <p>购入率按全部局面计算。用时从决定出发到存箱或阵亡，未算复活。净得为存回减被夺，未扣购买支出。计划两点表示预定依次去两个资源点，可能中途阵亡或提前凑够。</p>
 <div class="row"><a href="https://54541-creator.github.io/mid-island/report.pdf" target="_blank" rel="noopener">阅读实验报告 ↗</a><button id="saveLab">导出全部条件 CSV</button></div></dialog>
 <dialog id="review">
-<div class="row"><h2>中岛争夺　先回家，还是再拿一处？</h2><button id="leave">返回对局　Esc</button></div>
+<div class="row"><h2>进阶实验　路线与距离阈值</h2><button id="leave">返回对局　Esc</button></div>
 <p>两边从同一局面出发，蓝方已有 2 颗绿宝石。切换左右策略，观察同一对手的反应。</p>
 <div class="track"><select id="fight" aria-label="蓝方行动"><option value="0">只走位</option><option value="1">近战还击</option></select><label for="phase">验证局面</label><input type="range" id="phase" min="0" max="2999" value="43"><output id="at"></output><button id="other">随机局面</button><button id="failure">右侧失败局</button><button id="take">从起点接手</button></div>
 <div class="meta" id="context"></div>
@@ -1064,18 +1127,20 @@ function showCoach(a){
 function release(){keys={};pointer=null;charge=null;s.marker=null}
 let repeat=false;
 function restart(same=false,mode=!!s.zone,seed=same?s.ai.seed:Math.floor(Math.random()*4294967296)){
+ if(!same)listedSpot=false;
  leaveRaid();stopMovie();s=mode?Mid.encounter(seed,+$('price').value,+$('bank').value):Mid.start(seed);setupTurn();lastDraw=-1;paint(s,stamp);repeat=false;buying=pearl=false;$('shop').hidden=true;begun=paused=ask=false;acc=0;release();$('info').hidden=true;refresh()
 }
 function switchMode(mode,seed){
  if(begun&&!s.over&&!confirm('将结束当前对局，开始新的练习。继续吗？'))return false;
  restart(false,mode,seed);return true
 }
-$('mode').onclick=()=>switchMode(!s.zone);
+$('mode').onclick=()=>openMode('free');
 function pause(){
  if(s.over||ask||buying)return;
  paused=!paused;release();$('info').hidden=true;refresh()
 }
 function reset(same=false){
+ if(isGrouping()&&!same&&!begun){nextSpot();return}
  if(challenge){if(same)rechoose();else pickRaid();return}
  if(!begun||s.over||(ask&&repeat===same)){restart(same);return}
  repeat=same;
@@ -1118,6 +1183,7 @@ function hint(a,b){
  if(a.dead)return '重生倒计时 '+Math.ceil(a.dead)+' 秒　'+s.msg;
  if(pearl)return '向目标方向按住鼠标或触屏，十字到达落点时松开。投空也会消耗珍珠。';
  if(challenge)return raidHint();
+ if(isGrouping()&&!begun&&!$('mission').hidden)return '选一条路线看回放。先去离对手较远的点，遇敌时近战还击。';
  if(a.cut)return (a.cutBed?'拆床':'拆羊毛')+' '+Math.floor(a.cut*100)+'%';
  if(!begun&&s.zone&&!$('decision').hidden)return '点选路线看本趟结果，或直接用 WASD 移动。你是蓝方，仓库在左岛。';
  if(!begun&&s.zone)return '已带 2 颗。用 W / S 对准左桥，按 A 回家，按 E 存箱。也可以再抢一处，按 J 近战。';
@@ -1139,12 +1205,12 @@ function refresh(){
  const [a,b]=s.men;
  if(a.dead)pearl=false;
  showCoach(a);
- if(challenge){text('tag','拆床练习');text('priceTag','');text('mode','完整开局')}
+ if(challenge)text('priceTag','');
  if(!challenge&&s.zone&&$('mission').hidden&&!movie)text('priceTag','珍珠 '+s.price+' 颗');else text('priceTag','');
  const bed=i=>s.bases[i].bed?(s.bases[i].cover?'有护层':'完好'):'破';
  text('beds','蓝床 '+bed(0));text('red','红床 '+bed(1));
  text('seed','种子 '+s.ai.seed);
- text('mode',s.zone?'完整开局':'中岛开练');if(!challenge)text('tag',s.zone?'中岛 · 红方起点在'+s.zone:'完整对局');
+ if(!challenge)text('tag',s.zone?'红方起点 · '+s.zone:'自由对局');
  text('foe','红方 '+(b.dead?'重生 '+Math.ceil(b.dead)+'s':b.hp+' 血 '+Mid.swords[b.sword]+(b.bow?' / 弓':'')));
  text('timer',fmt(s.t)+(keys.t?' ×6':''));
  text('bag','绿宝石 '+a.bag+' / 箱 '+a.chest);
@@ -1162,6 +1228,7 @@ function key(k,on){
  if($('duelView').open||movie||$('lab').open||$('statsBox').open||$('review').open)return;
  if(challenge&&challenge.kind!==4&&!['r','p','escape'].includes(k))return;
  if(challenge&&challenge.done){if(k==='r'&&on)pickRaid();return}
+ if(isGrouping()&&!begun&&!$('mission').hidden&&['w','s','a','d','arrowleft','arrowright','arrowup','arrowdown',' ','j','t','c','g','b','h','q','e'].includes(k))return;
  if(!challenge&&on&&s.zone&&!begun&&['w','s','a','d','arrowleft','arrowright','arrowup','arrowdown',' ','j','t','c','g'].includes(k))manual();
  if(!on){delete keys[k];return}
  if(buying){if(k==='b'||k==='escape')shop(false);else if(/^[1-8]$/.test(k))purchase(+k-1);return}
@@ -1220,7 +1287,7 @@ document.addEventListener('keyup',e=>key(e.key.toLowerCase(),false));
 function aim(e){let b=canvas.getBoundingClientRect();pointer={x:(e.clientX-b.left)*512/b.width,y:(e.clientY-b.top)*256/b.height+9}}
 function rotate(e){const b=canvas.getBoundingClientRect(),a=s.men[0];charge.angle=Math.atan2((e.clientY-b.top)*256/b.height-a.y,(e.clientX-b.left)*512/b.width-a.x)}
 canvas.onpointerdown=e=>{
- if(e.button!==0||movie||ask||paused||buying||s.over||charge||challenge?.done)return;
+ if((isGrouping()&&!$('mission').hidden)||e.button!==0||movie||ask||paused||buying||s.over||charge||challenge?.done)return;
  if(challenge&&challenge.kind!==4&&!(challenge.kind===2&&pearl))return;
  if(!challenge&&s.zone&&!begun)manual();
  canvas.setPointerCapture(e.pointerId);
@@ -1335,29 +1402,29 @@ let movie=null,showing=false;
 const lab=$('lab');
 function stopMovie(){
  if(movie)cancelAnimationFrame(movie.raf);movie=null;
- for(let id of ['buy','rule','pause','reset','retry','mode','duel','price','bank','priceOpen'])$(id).disabled=false;
+ for(let id of ['buy','rule','pause','reset','retry','duel','price','bank','priceOpen'])$(id).disabled=false;
  $('rec').inert=false;$('touch').inert=false;showing=false;
 }
 function setupTurn(){
  stopMovie();$('resumeRaid').hidden=true;$('decision').hidden=false;$('demoBar').hidden=true;
  $('mission').hidden=!s.zone;paint(s,stamp);$('rec').open=false;
- if(!s.zone)return;
+ updateNavigation();if(!s.zone)return;
  text('north','北点 +'+s.gems[1].n);text('south','南点 +'+s.gems[3].n);
  let gap=s.price-s.bank-2;
  text('task',gap>0?'已带 2 颗，买珍珠还差 '+gap+' 颗。怎么走？':'已带 2 颗，回家就够买珍珠。还要绕路吗？');
  text('suggest','按缺口走');$('suggest').dataset.fixed='0';
 }
-function manual(){$('mission').hidden=true;release();refresh()}
+function manual(){$('mission').hidden=true;updateNavigation();release();refresh()}
 $('manual').onclick=manual;
 for(let id of ['price','bank'])$(id).onchange=()=>{restart(true,true);$(id).blur()};
-function watch(id,fixed=false){
+function watch(id,fixed=false,caption=''){
  if(movie||!s.zone)return;
  if(paused||ask||buying){paused=ask=buying=false;$('shop').hidden=true;$('veil').hidden=true}
  release();$('coach').hidden=true;$('info').hidden=true;$('rec').open=false;
  let f=$('duel').checked,r=id===-1?Study.testPrice(s,fixed,f,true):Study.run(s,id,true,0,f,true,0,true);
- let label=r.route||['即返','北点','','南点'][id];
+ let label=caption||r.route||['即返','北点','','南点'][id];
  $('resumeRaid').hidden=true;$('decision').hidden=true;$('demoBar').hidden=false;$('nextPrice').hidden=true;
- for(let k of ['buy','rule','pause','reset','retry','mode','duel','price','bank','priceOpen'])$(k).disabled=true;
+ for(let k of ['buy','rule','pause','reset','retry','duel','price','bank','priceOpen'])$(k).disabled=true;
  $('rec').inert=true;$('touch').inert=true;
  text('againPrice','停止演示');text('result',label+'  ·  '+(f?'近战还击':'只走位')+'  ·  正在返程');
  text('msg','演示中，返程后自动存入并尝试购买 1 枚珍珠。');movie={t:performance.now(),raf:0};
@@ -1368,16 +1435,16 @@ function watch(id,fixed=false){
   if(j<r.frames.length-1){movie.raf=requestAnimationFrame(display);return}
   text('result',label+' · '+(r.ok?'存回 '+r.stored+' 颗':'阵亡，被夺 '+r.loss+' 颗')+' · '+r.time.toFixed(2)+' 秒 · '+(r.bought?'已买到珍珠':r.ok?'还差 '+(s.price-a.chest)+' 颗':'未能购买'));
   if(r.bought)text('bag','箱内剩 '+(a.chest-s.price)+' 颗 · 珍珠 1');
-  text('msg','重选路线可从同一起点再试。点“定价实验”查看 3,000 个局面的结果。');
+  text('msg',isGrouping()?'本局净收益 '+(r.net>0?'+':'')+r.net+' 颗。重选可用同一个起点比较其他走法。':'重选路线可从同一起点再试。点“定价实验”查看 3,000 个局面的结果。');
   if(r.bought&&r.atHome){$('resumeRaid').hidden=false;$('resumeRaid').onclick=()=>enterRaid(r.atHome)}
-  text('againPrice','重选路线');$('nextPrice').hidden=false;
+  text('againPrice','重选路线');text('nextPrice',isGrouping()?'下一起点':'换个局面');$('nextPrice').hidden=false;
   $('mode').disabled=$('retry').disabled=$('reset').disabled=$('priceOpen').disabled=false;$('price').disabled=$('bank').disabled=false;
  }
  movie.raf=requestAnimationFrame(display)
 }
 for(let b of document.querySelectorAll('[data-go]'))b.onclick=()=>watch(+b.dataset.go);
 $('suggest').onclick=()=>watch(-1,$('suggest').dataset.fixed==='1');
-$('againPrice').onclick=()=>restart(true,true);$('nextPrice').onclick=()=>restart(false,true);
+$('againPrice').onclick=()=>restart(true,true);$('nextPrice').onclick=()=>isGrouping()?nextSpot():restart(false,true);
 function updatePrices(){
  let bank=+$('storage').value,combat=+$('combat').value,plan=+$('plan').value;
  let rows=Prices.agg.filter(r=>r[1]===bank&&r[2]===combat&&r[3]===plan);
@@ -1404,7 +1471,7 @@ let historyRows=[],sessionRows=[],fast=1;
 const viewStats=$('statsBox'),raidName=['','走桥','自己投','演示','全程手动'];
 function leaveRaid(){
  challenge=null;charge=null;
- for(let id of ['session','raidBox','harvestTab'])$(id).hidden=true;
+ for(let id of ['session','raidBox'])$(id).hidden=true;
  for(let id of ['trialTab','touch','help','rec','buy','study'])$(id).hidden=false;
  $('buy').disabled=false;$('mode').disabled=false
 }
@@ -1413,12 +1480,12 @@ function enterRaid(src,retry=false){
  if(!retry){historyRows=[];$('past').replaceChildren();$('moreWays').hidden=true;$('tactics').setAttribute('aria-expanded','false');text('tactics','更多操作 ＋')}
  s=structuredClone(src);
  challenge={src,kind:0,done:false,speed:1};
- for(let id of ['mission','shop','info','veil','during','trialTab','touch','help','rec','buy','study'])$(id).hidden=true;
+ for(let id of ['mission','shop','info','veil','during','touch','help','rec','buy','study'])$(id).hidden=true;
  for(let id of ['act','raidBox','harvestTab'])$(id).hidden=false;
  $('session').hidden=!historyRows.length;
  $('cases').value=String(src.ai.seed);if($('cases').selectedIndex<0)$('cases').value='';
  text('question','存回后有 '+s.men[0].chest+' 颗，花 '+s.price+' 颗买珍珠抢攻吗？');
- paint(s,stamp);refresh()
+ updateNavigation();paint(s,stamp);refresh()
 }
 function pickRaid(){
  let i=1800001+Math.floor(Math.random()*3000);
@@ -1522,12 +1589,12 @@ $('personal').onclick=()=>exportLocal('本次试玩',[['种子','单价','返程
 $('speed').onclick=()=>{fast=fast===1?2:fast===2?4:1;challenge.speed=fast};
 $('againTry').onclick=rechoose;
 ['footBtn','throwBtn','demoThrow','manualFight'].forEach((id,k)=>$(id).onclick=()=>launchRaid(k+1));
-$('trialTab').onclick=()=>{if(!begun||s.over||confirm('结束本局，转到拆床练习？'))pickRaid()};
-$('harvestTab').onclick=()=>{if(!begun||confirm('结束当前挑战，回到中岛？')){const seed=challenge.src.ai.seed;$('bank').value=challenge.src.bank;$('price').value=challenge.src.price;restart(false,true,seed)}};
+$('trialTab').onclick=()=>openMode('raid');
+$('harvestTab').onclick=()=>openMode('pricing');
 $('saveUp').onclick=()=>launchRaid(challenge.src.men[0].chest>challenge.src.price?3:1,'有余再买');
 $('watchRespawn').onclick=()=>launchRaid(challenge.src.men[1].dead?1:3,'看重生');
 $('cases').onchange=()=>{let v=+$('cases').value;if(v)enterRaid(Raid.source(v));else pickRaid()};
-enterRaid(Raid.source(1800010));requestAnimationFrame(frame);
+
 
 ;
 const GuardGroups={"all":{"n":1813,"rows":[[208,1065,193,347],[233,790,319,471],[191,1070,168,384],[272,805,368,368]]},"dead":{"n":446,"rows":[[86,257,60,43],[47,242,11,146],[69,262,35,80],[86,257,60,43]]},"live":{"n":1367,"rows":[[122,808,133,304],[186,548,308,325],[122,808,133,304],[186,548,308,325]]}};
@@ -1629,5 +1696,79 @@ const GuardGroups={"all":{"n":1813,"rows":[[208,1065,193,347],[233,790,319,471],
  dlg.onclose=()=>{stop();paths=origin=null;prev=0};
 })();
 
+
+;
+const positionData=[["东桥", 1800025, 134, 2.0, 2.835821, 1.059701], ["东侧", 1800022, 151, 2.0, 1.708609, 1.07947], ["北翼", 1800001, 161, 2.0, 1.484472, 1.136646], ["南翼", 1800032, 151, 2.0, 1.258278, 1.119205], ["西口", 1800015, 162, 1.092593, 0.123457, 0.148148]];
+const positionSummary=[["组别", "红方起点", "策略", "局面数", "净收益合计", "平均净收益", "平均存回", "平均被夺", "平均耗时秒", "阵亡数", "阵亡率%", "购入数", "购入率%", "总帧数"], ["原验证组", "全部", "直接回家", "759", "1371", "1.806324", "1.911726", "0.105402", "1.740755", "40", "5.270092", "0", "0", "79274"], ["原验证组", "全部", "只抢一处", "759", "1087", "1.432148", "2.229249", "0.797101", "3.494071", "205", "27.009223", "29", "3.820817", "159120"], ["原验证组", "全部", "按缺口尝试两处", "759", "681", "0.897233", "2.26614", "1.368906", "4.182806", "312", "41.106719", "308", "40.57971", "190485"], ["原验证组", "全部", "按位置选路", "759", "1483", "1.953887", "2.072464", "0.118577", "2.103711", "44", "5.797101", "0", "0", "95803"], ["原验证组", "东桥", "直接回家", "134", "268", "2", "2", "0", "1.79403", "0", "0", "0", "0", "14424"], ["原验证组", "东桥", "只抢一处", "134", "380", "2.835821", "2.910448", "0.074627", "3.849876", "4", "2.985075", "0", "0", "30953"], ["原验证组", "东桥", "按缺口尝试两处", "134", "142", "1.059701", "2.41791", "1.358209", "4.49801", "53", "39.552239", "78", "58.208955", "36164"], ["原验证组", "东桥", "按位置选路", "134", "380", "2.835821", "2.910448", "0.074627", "3.849876", "4", "2.985075", "0", "0", "30953"], ["原验证组", "东侧", "直接回家", "151", "302", "2", "2", "0", "1.752539", "0", "0", "0", "0", "15878"], ["原验证组", "东侧", "只抢一处", "151", "258", "1.708609", "2.364238", "0.655629", "3.568985", "33", "21.854305", "3", "1.986755", "32335"], ["原验证组", "东侧", "按缺口尝试两处", "151", "163", "1.07947", "2.370861", "1.291391", "4.233444", "60", "39.735099", "71", "47.019868", "38355"], ["原验证组", "东侧", "按位置选路", "151", "302", "2", "2", "0", "1.752539", "0", "0", "0", "0", "15878"], ["原验证组", "北翼", "直接回家", "161", "322", "2", "2", "0", "1.770704", "0", "0", "0", "0", "17105"], ["原验证组", "北翼", "只抢一处", "161", "239", "1.484472", "2.267081", "0.782609", "3.549896", "42", "26.086957", "7", "4.347826", "34292"], ["原验证组", "北翼", "按缺口尝试两处", "161", "183", "1.136646", "2.310559", "1.173913", "4.052484", "58", "36.024845", "45", "27.950311", "39147"], ["原验证组", "北翼", "按位置选路", "161", "322", "2", "2", "0", "1.770704", "0", "0", "0", "0", "17105"], ["原验证组", "南翼", "直接回家", "151", "302", "2", "2", "0", "1.762472", "0", "0", "0", "0", "15968"], ["原验证组", "南翼", "只抢一处", "151", "190", "1.258278", "2.13245", "0.874172", "3.48819", "46", "30.463576", "7", "4.635762", "31603"], ["原验证组", "南翼", "按缺口尝试两处", "151", "169", "1.119205", "2.278146", "1.15894", "4.090839", "54", "35.761589", "44", "29.139073", "37063"], ["原验证组", "南翼", "按位置选路", "151", "302", "2", "2", "0", "1.762472", "0", "0", "0", "0", "15968"], ["原验证组", "西口", "直接回家", "162", "177", "1.092593", "1.58642", "0.493827", "1.6357", "40", "24.691358", "0", "0", "15899"], ["原验证组", "西口", "只抢一处", "162", "20", "0.123457", "1.592593", "1.469136", "3.079938", "80", "49.382716", "12", "7.407407", "29937"], ["原验证组", "西口", "按缺口尝试两处", "162", "24", "0.148148", "1.987654", "1.839506", "4.090123", "87", "53.703704", "70", "43.209877", "39756"], ["原验证组", "西口", "按位置选路", "162", "177", "1.092593", "1.58642", "0.493827", "1.6357", "40", "24.691358", "0", "0", "15899"], ["另抽复核组", "全部", "直接回家", "753", "1389", "1.844622", "1.926959", "0.082337", "1.744112", "31", "4.116866", "0", "0", "78799"], ["另抽复核组", "全部", "只抢一处", "753", "1313", "1.743692", "2.381142", "0.63745", "3.572466", "164", "21.779548", "23", "3.054449", "161404"], ["另抽复核组", "全部", "按缺口尝试两处", "753", "819", "1.087649", "2.37583", "1.288181", "4.29139", "291", "38.645418", "323", "42.895086", "193885"], ["另抽复核组", "全部", "按位置选路", "753", "1557", "2.067729", "2.150066", "0.082337", "2.220186", "31", "4.116866", "0", "0", "100308"], ["另抽复核组", "东桥", "直接回家", "168", "336", "2", "2", "0", "1.788591", "0", "0", "0", "0", "18029"], ["另抽复核组", "东桥", "只抢一处", "168", "504", "3", "3", "0", "3.922421", "0", "0", "0", "0", "39538"], ["另抽复核组", "东桥", "按缺口尝试两处", "168", "194", "1.154762", "2.47619", "1.321429", "4.464286", "66", "39.285714", "98", "58.333333", "45000"], ["另抽复核组", "东桥", "按位置选路", "168", "504", "3", "3", "0", "3.922421", "0", "0", "0", "0", "39538"], ["另抽复核组", "东侧", "直接回家", "160", "320", "2", "2", "0", "1.7575", "0", "0", "0", "0", "16872"], ["另抽复核组", "东侧", "只抢一处", "160", "337", "2.10625", "2.5375", "0.43125", "3.668229", "25", "15.625", "1", "0.625", "35215"], ["另抽复核组", "东侧", "按缺口尝试两处", "160", "240", "1.5", "2.61875", "1.11875", "4.521875", "54", "33.75", "82", "51.25", "43410"], ["另抽复核组", "东侧", "按位置选路", "160", "320", "2", "2", "0", "1.7575", "0", "0", "0", "0", "16872"], ["另抽复核组", "北翼", "直接回家", "131", "262", "2", "2", "0", "1.766794", "0", "0", "0", "0", "13887"], ["另抽复核组", "北翼", "只抢一处", "131", "194", "1.480916", "2.259542", "0.778626", "3.510687", "34", "25.954198", "4", "3.053435", "27594"], ["另抽复核组", "北翼", "按缺口尝试两处", "131", "217", "1.656489", "2.603053", "0.946565", "4.314249", "37", "28.244275", "44", "33.587786", "33910"], ["另抽复核组", "北翼", "按位置选路", "131", "262", "2", "2", "0", "1.766794", "0", "0", "0", "0", "13887"], ["另抽复核组", "南翼", "直接回家", "156", "312", "2", "2", "0", "1.769124", "0", "0", "0", "0", "16559"], ["另抽复核组", "南翼", "只抢一处", "156", "237", "1.519231", "2.288462", "0.769231", "3.53312", "41", "26.282051", "10", "6.410256", "33070"], ["另抽复核组", "南翼", "按缺口尝试两处", "156", "150", "0.961538", "2.224359", "1.262821", "4.026175", "60", "38.461538", "42", "26.923077", "37685"], ["另抽复核组", "南翼", "按位置选路", "156", "312", "2", "2", "0", "1.769124", "0", "0", "0", "0", "16559"], ["另抽复核组", "西口", "直接回家", "138", "159", "1.152174", "1.601449", "0.449275", "1.624638", "31", "22.463768", "0", "0", "13452"], ["另抽复核组", "西口", "只抢一处", "138", "41", "0.297101", "1.666667", "1.369565", "3.138527", "64", "46.376812", "8", "5.797101", "25987"], ["另抽复核组", "西口", "按缺口尝试两处", "138", "18", "0.130435", "1.927536", "1.797101", "4.091787", "74", "53.623188", "57", "41.304348", "33880"], ["另抽复核组", "西口", "按位置选路", "138", "159", "1.152174", "1.601449", "0.449275", "1.624638", "31", "22.463768", "0", "0", "13452"], ["新验证组", "全部", "直接回家", "750", "1376", "1.834667", "1.922667", "0.088", "1.723556", "33", "4.4", "0", "0", "77560"], ["新验证组", "全部", "只抢一处", "750", "1129", "1.505333", "2.265333", "0.76", "3.532422", "195", "26", "32", "4.266667", "158959"], ["新验证组", "全部", "按缺口尝试两处", "750", "798", "1.064", "2.357333", "1.293333", "4.259111", "290", "38.666667", "315", "42", "191660"], ["新验证组", "全部", "按位置选路", "750", "1518", "2.024", "2.116", "0.092", "2.1454", "34", "4.533333", "0", "0", "96543"], ["新验证组", "东桥", "直接回家", "148", "296", "2", "2", "0", "1.775113", "0", "0", "0", "0", "15763"], ["新验证组", "东桥", "只抢一处", "148", "438", "2.959459", "2.97973", "0.02027", "3.912838", "1", "0.675676", "0", "0", "34746"], ["新验证组", "东桥", "按缺口尝试两处", "148", "310", "2.094595", "3.02027", "0.925676", "4.795946", "41", "27.702703", "104", "70.27027", "42588"], ["新验证组", "东桥", "按位置选路", "148", "438", "2.959459", "2.97973", "0.02027", "3.912838", "1", "0.675676", "0", "0", "34746"], ["新验证组", "东侧", "直接回家", "144", "288", "2", "2", "0", "1.738773", "0", "0", "0", "0", "15023"], ["新验证组", "东侧", "只抢一处", "144", "222", "1.541667", "2.25", "0.708333", "3.525463", "36", "25", "1", "0.694444", "30460"], ["新验证组", "东侧", "按缺口尝试两处", "144", "150", "1.041667", "2.340278", "1.298611", "4.330903", "58", "40.277778", "69", "47.916667", "37419"], ["新验证组", "东侧", "按位置选路", "144", "288", "2", "2", "0", "1.738773", "0", "0", "0", "0", "15023"], ["新验证组", "北翼", "直接回家", "152", "304", "2", "2", "0", "1.758333", "0", "0", "0", "0", "16036"], ["新验证组", "北翼", "只抢一处", "152", "198", "1.302632", "2.171053", "0.868421", "3.530482", "46", "30.263158", "11", "7.236842", "32198"], ["新验证组", "北翼", "按缺口尝试两处", "152", "129", "0.848684", "2.131579", "1.282895", "3.909868", "60", "39.473684", "36", "23.684211", "35658"], ["新验证组", "北翼", "按位置选路", "152", "304", "2", "2", "0", "1.758333", "0", "0", "0", "0", "16036"], ["新验证组", "南翼", "直接回家", "170", "340", "2", "2", "0", "1.760392", "0", "0", "0", "0", "17956"], ["新验证组", "南翼", "只抢一处", "170", "230", "1.352941", "2.2", "0.847059", "3.510784", "49", "28.823529", "9", "5.294118", "35810"], ["新验证组", "南翼", "按缺口尝试两处", "170", "233", "1.370588", "2.411765", "1.041176", "4.135686", "54", "31.764706", "50", "29.411765", "42184"], ["新验证组", "南翼", "按位置选路", "170", "340", "2", "2", "0", "1.760392", "0", "0", "0", "0", "17956"], ["新验证组", "西口", "直接回家", "136", "148", "1.088235", "1.573529", "0.485294", "1.566422", "33", "24.264706", "0", "0", "12782"], ["新验证组", "西口", "只抢一处", "136", "41", "0.301471", "1.691176", "1.389706", "3.155025", "63", "46.323529", "11", "8.088235", "25745"], ["新验证组", "西口", "按缺口尝试两处", "136", "-24", "-0.176471", "1.838235", "2.014706", "4.143505", "77", "56.617647", "56", "41.176471", "33811"], ["新验证组", "西口", "按位置选路", "136", "148", "1.088235", "1.573529", "0.485294", "1.566422", "33", "24.264706", "0", "0", "12782"]];
+;
+// Section links work in the standalone release and on Pages.
+let listedSpot=false;
+function isGrouping(){return !challenge&&s.zone&&listedSpot}
+function navMark(id,on){
+ $(id).setAttribute('data-on',on?'yes':'no');
+ $(id).setAttribute('aria-pressed',String(on))
+}
+function updateNavigation(){
+ const raid=!!challenge, middle=!raid&&!!s.zone, detail=middle&&!$('mission').hidden, grouped=!!isGrouping();
+ navMark('trialTab',raid);navMark('harvestTab',middle);navMark('mode',!raid&&!middle);
+ navMark('priceTab',!grouped);navMark('positionTab',grouped);
+ for(let id of ['trialTab','harvestTab','mode'])$(id).hidden=false;
+ $('topics').hidden=!middle;$('spotPick').hidden=$('spotActions').hidden=$('groups').hidden=!grouped;
+ $('priceActions').hidden=$('priceTools').hidden=grouped;
+ $('advanced').open=false;$('advanced').hidden=!middle||grouped;
+ $('study').hidden=false;
+ if(!raid){
+   for(let id of ['help','touch','rec','buy'])$(id).hidden=grouped;
+   text('reset',grouped?'下一起点 R':'换对手 R');
+   $('pause').hidden=!!grouped;
+ }else $('pause').hidden=false;
+ const chapter=grouped?5:3;
+ $('chapter').href='https://54541-creator.github.io/mid-island/report.pdf#page='+chapter;
+ text('chapter','报告第 '+chapter+' 页 ↗');
+ if(grouped)spotTable();
+ const hash=raid?'raid':grouped?'position':middle?'pricing':'free';
+ if(typeof location!=='undefined'&&typeof history!=='undefined'&&location.protocol!=='file:'&&(location.hash||!raid)&&location.hash!=='#'+hash){
+  try{history.replaceState(null,'','#'+hash)}catch{}
+ }
+}
+function spotTable(){
+ $('zoneChoice').value=s.zone;
+ text('sample','示例 '+s.ai.seed);
+ $('groupRows').innerHTML=positionData.map(([area,seed,n,...m],i)=>
+  '<tr class="'+(area===s.zone?'selected':'')+'"><td><button data-region="'+i+'">'+area+'</button></td><td>'+n+'</td>'+m.map(x=>'<td>'+x.toFixed(2)+'</td>').join('')+'</tr>').join('');
+ for(const btn of $('groupRows').querySelectorAll('button'))btn.onclick=()=>chooseSpot(+btn.dataset.region);
+ const east=s.zone==='东桥',point=Study.pearlRoute(s)[0]===1?'北':'南';
+ text('byZone','按位置选路 · '+(east?'抢'+point+'点':'回家'));
+ text('positionNote',east?'东桥组只抢一处平均多留 0.84 颗。按位置选路时，仅在这个起点抢一处。':'红方在'+s.zone+'时，直接回家的平均净收益最高。切换到东桥，比较只抢一处的收益。');
+}
+function chooseSpot(i=0){
+ const row=positionData[i];if(!row)return;
+ $('price').value=4;$('bank').value=0;$('duel').checked=true;
+ listedSpot=true;restart(true,true,row[1]);
+}
+function nextSpot(){chooseSpot((positionData.findIndex(r=>r[0]===s.zone)+1)%positionData.length)}
+function openMode(target,initial=false){
+ if(!initial&&begun&&!s.over&&!challenge?.done&&!confirm('结束当前对局并切换练习？'))return false;
+ if(target==='position'){chooseSpot();return true}
+ listedSpot=false;
+ if(target==='free'){restart(false,false);return true}
+ if(target==='pricing'){
+  $('price').value=4;$('bank').value=0;$('duel').checked=true;
+  restart(false,true,Prices.example);return true
+ }
+ enterRaid(Raid.source(1800010));return true
+}
+$('positionTab').onclick=()=>openMode('position');
+$('priceTab').onclick=()=>openMode('pricing');
+$('zoneChoice').onchange=()=>{chooseSpot(positionData.findIndex(r=>r[0]===$('zoneChoice').value));$('zoneChoice').blur()};
+$('oneOnly').onclick=()=>watch(Study.pearlRoute(s)[0]);
+$('tryBoth').onclick=()=>watch(-1);
+$('byZone').onclick=()=>watch(s.zone==='东桥'?Study.pearlRoute(s)[0]:0,false,s.zone==='东桥'?'按位置 · 抢一处':'按位置 · 回家');
+$('spotCSV').onclick=()=>exportLocal('对手起点与资源净收益',positionSummary);
+const requested=()=>typeof location==='undefined'?'raid':location.hash.slice(1);
+window.addEventListener('hashchange',()=>{
+ if(!openMode(requested()))updateNavigation()
+});
+openMode(requested(),true);requestAnimationFrame(frame);
 </script>
 </html>
